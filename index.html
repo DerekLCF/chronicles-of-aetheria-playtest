@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#102e3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="異界劍影錄" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>異界劍影錄 | Chronicles of Aetheria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  
+  <div id="auth-modal" class="modal-overlay hidden">
+    <div class="modal-card auth-card">
+      <div class="modal-header-top">
+        <button id="auth-lang-btn" class="btn btn-ghost btn-sm" type="button">繁體中文 / EN</button>
+      </div>
+      <h1 class="game-title" data-i18n="gameTitle">異界劍影錄</h1>
+      <p class="subtitle" data-i18n="authSubtitle">登入或註冊冒險者帳號，保存你的武器庫與冒險進度。</p>
+
+      <div class="auth-tabs">
+        <button id="auth-tab-login" class="auth-tab active" type="button" data-i18n="loginTab">帳號登入</button>
+        <button id="auth-tab-register" class="auth-tab" type="button" data-i18n="registerTab">註冊新帳號</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div class="form-group">
+          <label for="auth-username" data-i18n="usernameLabel">帳號名稱</label>
+          <input id="auth-username" type="text" maxlength="20" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="auth-password" data-i18n="passwordLabel">密碼</label>
+          <input id="auth-password" type="password" maxlength="32" required autocomplete="current-password" />
+        </div>
+        <div id="auth-error" class="auth-error hidden"></div>
+        <div class="modal-actions auth-actions">
+          <button id="auth-submit-btn" class="btn btn-primary btn-lg" type="submit" data-i18n="loginBtn">登入遊戲</button>
+          <button id="auth-guest-btn" class="btn btn-ghost" type="button" data-i18n="guestBtn">訪客快速試玩</button>
+          <button id="auth-new-playtest-btn" class="btn btn-warning btn-sm" type="button">一鍵新試玩帳號</button>
+        </div>
+        <div class="auth-meta-footer">
+          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.55.0 更新記錄</button>
+          <button id="auth-bug-report-btn" class="btn btn-ghost btn-xs" type="button">回報問題</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <div id="starter-modal" class="modal-overlay hidden">
+    <div class="modal-card starter-card">
+      <div class="starter-top-row">
+        <h1 class="game-title" data-i18n="gameTitle">異界劍影錄</h1>
+        <button id="starter-lang-btn" class="btn btn-ghost btn-sm" type="button">繁體中文 / EN</button>
+      </div>
+      <p class="subtitle" data-i18n="starterSubtitle">輸入角色名稱即可出發！開局將透過引導選擇藍圖鍛造武器，自由打造流派。</p>
+
+      <div class="starter-name-row">
+        <label for="hero-name-input" data-i18n="heroNameLabel">冒險者名稱</label>
+        <input id="hero-name-input" type="text" maxlength="16" value="艾爾文" />
+      </div>
+
+      <div class="avatar-editor-grid starter-avatar-editor">
+        <div class="avatar-preview-card">
+          <canvas id="starter-avatar-canvas" width="160" height="160"></canvas>
+          <div class="avatar-preview-actions">
+            <button id="starter-avatar-random" class="btn btn-outline btn-sm" type="button">
+              <span class="ui-ico" data-icon="dice" data-size="14"></span>
+              <span data-i18n="avatarRandomBtn">隨機造型</span>
+            </button>
+            <button id="starter-avatar-flip" class="btn btn-ghost btn-sm" type="button">
+              <span class="ui-ico" data-icon="flip" data-size="14"></span>
+              <span data-i18n="avatarFlipBtn">轉向</span>
+            </button>
+          </div>
+        </div>
+        <div id="starter-avatar-controls" class="avatar-controls-panel"></div>
+      </div>
+      <div id="starter-locked-note" class="starter-locked-note is-idle" aria-live="polite"></div>
+
+      <h3 class="section-title starter-kit-title" style="justify-content:center;margin-top:0.35rem">
+        <span class="ui-ico" data-icon="gift" data-size="16"></span>
+        <span data-i18n="starterKitTitle">初始裝備與補給包</span>
+      </h3>
+      <div id="starter-kit-preview" class="starter-kit-preview"></div>
+
+      <div class="modal-actions">
+        <button id="start-adventure-btn" class="btn btn-primary btn-lg" type="button" data-i18n="startAdventure">開始冒險</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="app" class="app-shell fullscreen-game-ui">
+    
+    <header class="top-bar">
+      <div class="hud-left-plate">
+        <div class="brand">
+          <span class="brand-icon ui-ico" data-icon="hero_badge" data-size="38"></span>
+          <div>
+            <div class="brand-title" data-i18n="gameTitle">異界劍影錄</div>
+            <div class="brand-sub" id="hero-title-badge">Lv.1 艾爾文</div>
+          </div>
+        </div>
+
+        <div class="hud-bars">
+          <div class="hud-bar-item">
+            <div class="hud-bar-label">
+              <span>HP</span>
+              <span id="hud-hp-text">120 / 120</span>
+            </div>
+            <div class="progress-track">
+              <div id="hud-hp-fill" class="progress-fill hp-fill" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="hud-bar-item">
+            <div class="hud-bar-label">
+              <span>MP</span>
+              <span id="hud-mp-text">50 / 50</span>
+            </div>
+            <div class="progress-track">
+              <div id="hud-mp-fill" class="progress-fill mp-fill" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="hud-bar-item">
+            <div class="hud-bar-label">
+              <span>EXP</span>
+              <span id="hud-exp-text">0 / 100</span>
+            </div>
+            <div class="progress-track">
+              <div id="hud-exp-fill" class="progress-fill exp-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="gold-pill" title="Gold">
+          <span class="ui-ico" data-icon="coin" data-size="18"></span>
+          <span id="hud-gold">120</span>
+        </div>
+        <div class="gem-pill" title="Gems (Simulated)">
+          <span class="ui-ico" data-icon="gem" data-size="18"></span>
+          <span id="hud-gems">500</span>
+        </div>
+        <button id="sound-toggle-btn" class="btn btn-ghost btn-sm" type="button" title="Sound">
+          <span class="ui-ico" data-icon="sound_on" data-size="16"></span>
+        </button>
+        <button id="save-manage-btn" class="btn btn-outline btn-sm" type="button" data-i18n="saveManageBtn">存檔</button>
+        <button id="lang-toggle-btn" class="btn btn-outline btn-sm" type="button">繁體中文 / EN</button>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button" data-i18n="logoutBtn">登出</button>
+        <button id="reset-game-btn" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="resetBtn">重置</button>
+      </div>
+    </header>
+
+    
+    <div id="onboarding-bar" class="onboarding-bar hidden">
+      <div class="onboarding-bar-left">
+        <span class="ui-ico" data-icon="compass" data-size="18"></span>
+        <strong data-i18n="onboardingStepPrefix">新手引導</strong>
+        <span id="onboarding-step-text">-</span>
+        <span id="onboarding-reward-pill" class="count-pill"></span>
+      </div>
+      <div class="onboarding-bar-actions">
+        <button id="onboarding-action-btn" class="btn btn-primary btn-sm hidden" type="button"></button>
+        <button id="btn-skip-onboarding" class="btn btn-ghost btn-sm" type="button" data-i18n="onboardingSkipBtn">跳過引導</button>
+      </div>
+    </div>
+
+    
+    <main class="main-layout">
+      <div id="stage-window-scrim" class="game-overlay-scrim hidden"></div>
+      <div id="side-drawer-scrim" class="game-overlay-scrim side-scrim hidden"></div>
+      
+      <section class="stage-column">
+        
+        <div id="tab-map" class="tab-panel active">
+          <div class="town-header-hint">
+            <span id="town-hint-text" class="muted" data-i18n="townHint">點擊建築或傳送門移動前往；懸停查看難度與首領</span>
+          </div>
+
+          <div class="town-scene-wrap">
+            <canvas id="town-canvas" width="960" height="620"></canvas>
+            <div id="town-online-badge" class="town-online-badge">
+              <span class="ui-ico" data-icon="online" data-size="14"></span>
+              <span id="town-online-text">城鎮在線：5 人</span>
+            </div>
+            <div id="town-info-card" class="town-info-card hidden"></div>
+          </div>
+        </div>
+
+        
+        <div id="tab-combat" class="tab-panel">
+          <div class="combat-header">
+            <div class="combat-header-top">
+              <div class="combat-header-badges">
+                <span class="zone-badge" id="combat-zone-name">翠綠林地</span>
+                <span class="danger-zone-pill danger-tier-outer" id="combat-zone-tier">外圍 · 建議Lv.1</span>
+                <span id="tutorial-dungeon-badge" class="tutorial-badge hidden">
+                  <span class="ui-ico" data-icon="shield" data-size="13"></span>
+                  <span data-i18n="tutorialBadge">教學區域：死亡不掉裝</span>
+                </span>
+              </div>
+              <span class="arena-hint" id="arena-hint-text" data-i18n="arenaHint">點擊空地移動、點樹木伐木、點岩石採礦；無操作後將自動回復掛機</span>
+            </div>
+            <div class="combat-toggles">
+              <div class="zoom-controls">
+                <button id="zoom-out-btn" class="btn btn-ghost btn-sm" type="button" title="Zoom Out">
+                  <span class="ui-ico" data-icon="zoom_out" data-size="15"></span>
+                </button>
+                <span id="zoom-level-label" class="zoom-label">100%</span>
+                <button id="zoom-in-btn" class="btn btn-ghost btn-sm" type="button" title="Zoom In">
+                  <span class="ui-ico" data-icon="zoom_in" data-size="15"></span>
+                </button>
+              </div>
+              <button id="speed-toggle-btn" class="btn btn-ghost btn-sm" type="button">
+                <span class="ui-ico" data-icon="power" data-size="14"></span>
+                <span id="speed-toggle-text">1x</span>
+              </button>
+              <button id="btn-resume-auto-big" class="btn btn-resume-auto-big" type="button" disabled>
+                <span class="ui-ico" data-icon="auto" data-size="14"></span>
+                <span data-i18n="resumeAutoBigBtn">自動模式</span>
+              </button>
+              <button id="btn-use-escape-scroll" class="btn btn-outline btn-sm" type="button">
+                <span class="ui-ico" data-icon="scroll" data-size="14"></span>
+                <span id="escape-scroll-text">卷軸 (0)</span>
+              </button>
+              <button id="btn-go-portal" class="btn btn-success btn-sm" type="button">
+                <span class="ui-ico" data-icon="portal" data-size="15"></span>
+                <span id="btn-go-portal-text" data-i18n="btnGoPortal">前往傳送門撤離</span>
+              </button>
+              <button id="btn-toggle-combat-log" class="btn btn-ghost btn-sm" type="button">
+                <span class="ui-ico" data-icon="scroll" data-size="14"></span>
+                <span>實況</span>
+              </button>
+              <button id="retreat-btn" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="abortRunBtn">放棄本趟</button>
+            </div>
+          </div>
+
+          
+          <div id="arena-event-banner" class="arena-event-banner hidden"></div>
+
+          
+          <div class="arena-canvas-wrap">
+            <canvas id="arena-canvas" width="720" height="420"></canvas>
+            <div id="low-hp-vignette" class="low-hp-vignette hidden"></div>
+            <div id="control-mode-hud" class="control-mode-hud mode-auto">
+              <span id="control-mode-text" data-i18n="modeAuto">自動模式</span>
+              <button id="btn-resume-auto" class="btn-mini-resume hidden" type="button" data-i18n="resumeAutoBtn">切回自動</button>
+            </div>
+            <div id="manual-target-hud" class="manual-target-hud hidden">
+              <div class="target-hud-row">
+                <span id="target-hud-name">鎖定目標</span>
+                <span id="target-hud-hp">48 / 48</span>
+              </div>
+              <div class="target-hp-track"><div id="target-hp-fill" class="target-hp-fill" style="width:100%"></div></div>
+            </div>
+            <div id="zone-unlock-banner" class="zone-unlock-banner hidden"></div>
+            <div id="low-hp-warning" class="low-hp-warning hidden">
+              <span class="ui-ico" data-icon="alert" data-size="15"></span>
+              <span data-i18n="lowHpWarning">生命值危急！低於 30%！</span>
+            </div>
+            <div id="arena-overlay-msg" class="arena-overlay-msg hidden"></div>
+          </div>
+
+          
+          <div class="idle-dashboard">
+            
+            <div id="hero-preview-slot" class="hero-preview-placeholder">
+              <div class="preview-icon-stage" id="preview-hero-icon"></div>
+              <strong data-i18n="previewPlaceholderTitle">角色預覽視窗</strong>
+              <small class="muted" data-i18n="previewPlaceholderSub">預留位置：將來放置角色動畫／影片</small>
+            </div>
+
+            
+            <div class="idle-metrics-panel">
+              <div class="idle-metrics-grid">
+                <div class="arena-status-chip">
+                  <small data-i18n="autoStatusLabel">自動狀態</small>
+                  <strong id="arena-auto-status">尋找魔物中</strong>
+                </div>
+                <div class="arena-status-chip">
+                  <small data-i18n="terrainLabel">腳下地形</small>
+                  <strong id="arena-terrain-status">-</strong>
+                </div>
+                <div class="arena-status-chip">
+                  <small data-i18n="killsLabel">擊殺數</small>
+                  <strong id="idle-kills-val">0</strong>
+                </div>
+                <div class="arena-status-chip">
+                  <small data-i18n="idleTimeLabel">掛機時間</small>
+                  <strong id="idle-time-val">00:00</strong>
+                </div>
+              </div>
+
+              <div class="idle-power-row">
+                <div class="power-badge">
+                  <span class="ui-ico" data-icon="power" data-size="15"></span>
+                  <span data-i18n="totalPowerLabel">總戰力</span>
+                  <strong id="idle-total-power">0</strong>
+                </div>
+                <div class="power-breakdown" id="idle-stats-breakdown">ATK 0 · DEF 0 · SPD 0 · CRIT 0%</div>
+              </div>
+            </div>
+
+            
+            <div class="range-preview-box">
+              <div class="range-preview-head">
+                <small data-i18n="weaponRangeTitle">攻擊範圍預覽</small>
+                <span id="arena-range-status" class="range-count-pill">1 格</span>
+              </div>
+              <div id="weapon-range-preview" class="range-mini-grid"></div>
+            </div>
+          </div>
+
+          
+          <div id="run-loot-box" class="run-loot-box">
+            <div class="run-loot-header">
+              <strong data-i18n="runLootTitle">今趟戰利品 (未撤離)</strong>
+              <span id="run-loot-summary" class="gold-pill">0 件 · 估價 0 G</span>
+            </div>
+            <div id="run-loot-items" class="run-loot-items"></div>
+          </div>
+
+          
+          <div id="battle-bounty-bar" class="battle-bounty-fixed">
+            <div class="bb-head">
+              <span class="ui-ico" data-icon="bounty" data-size="13"></span>
+              <small data-i18n="bountyStripTitle">進行中委託</small>
+            </div>
+            <div id="battle-bounty-chips" class="bb-chips"></div>
+          </div>
+
+          
+          <div id="combat-log-wrap" class="combat-log-wrap">
+            <div class="combat-log-title">
+              <span data-i18n="combatLogTitle">戰場實況</span>
+              <button id="btn-close-combat-log" class="btn-log-close" type="button" aria-label="關閉實況">×</button>
+            </div>
+            <div id="combat-log" class="combat-log"></div>
+          </div>
+        </div>
+
+        
+        <div id="tab-shop" class="tab-panel">
+          <div class="game-win-header">
+            <div class="game-win-head-left">
+              <strong class="game-win-title">
+                <span class="ui-ico" data-icon="forge" data-size="18"></span>
+                <span data-i18n="tabShop">武器與裝備工坊</span>
+              </strong>
+            </div>
+            <button type="button" class="btn-win-close" data-close-stage-win aria-label="關閉">×</button>
+          </div>
+          <div class="stage-win-body">
+          <div class="forge-mode-tabs">
+            <button class="forge-mode-btn active" data-forge-mode="craft" type="button">
+              <span class="ui-ico" data-icon="sword" data-size="16"></span>
+              <span data-i18n="modeCraft">組合鍛造武器</span>
+            </button>
+            <button class="forge-mode-btn" data-forge-mode="armor" type="button">
+              <span class="ui-ico" data-icon="shield" data-size="16"></span>
+              <span data-i18n="modeArmorCraft">防具鍛造</span>
+            </button>
+            <button class="forge-mode-btn" data-forge-mode="gem" type="button">
+              <span class="ui-ico" data-icon="gem" data-size="16"></span>
+              <span data-i18n="modeGemCraft">寶石鍛造</span>
+            </button>
+            <button class="forge-mode-btn" data-forge-mode="salvage" type="button">
+              <span class="ui-ico" data-icon="salvage" data-size="16"></span>
+              <span data-i18n="modeSalvage">裝備分解</span>
+            </button>
+            <button class="forge-mode-btn" data-forge-mode="convert" type="button">
+              <span class="ui-ico" data-icon="convert" data-size="16"></span>
+              <span data-i18n="modeConvert">材料轉換</span>
+            </button>
+            <button class="forge-mode-btn" data-forge-mode="reforge" type="button">
+              <span class="ui-ico" data-icon="reforge" data-size="16"></span>
+              <span data-i18n="modeReforge">詞綴重鑄</span>
+            </button>
+            <button class="forge-mode-btn" data-forge-mode="shop" type="button">
+              <span class="ui-ico" data-icon="shop" data-size="16"></span>
+              <span data-i18n="modeShop">商店購買裝備與藥水</span>
+            </button>
+          </div>
+
+          
+          <div id="forge-craft-panel" class="forge-subpanel active">
+            <div class="panel-header">
+              <div>
+                <h2 data-i18n="craftTitle">組合鍛造工坊</h2>
+                <p class="muted" data-i18n="craftDesc">自由組合「武器藍圖 + 核心材質 + 元素符文」，並為你的神兵親自命名！</p>
+              </div>
+            </div>
+
+            <div class="forge-mobile-steps" data-forge-steps="craft">
+              <button type="button" class="forge-mobile-step-btn active" data-fstep-target="select">1. 選擇配方</button>
+              <button type="button" class="forge-mobile-step-btn" data-fstep-target="forge">2. 鍛造爐</button>
+            </div>
+            <div class="craft-builder">
+              <div class="craft-selectors fstep-active" data-fstep="select">
+                <div class="craft-group">
+                  <label data-i18n="craftFrameLabel">1. 選擇武器種類</label>
+                  <div id="craft-frames-list" class="craft-chips"></div>
+                </div>
+                <div class="craft-group">
+                  <label data-i18n="craftMatLabel">2. 選擇鍛造材質</label>
+                  <div id="craft-mats-list" class="craft-chips"></div>
+                </div>
+                <div class="craft-group">
+                  <label data-i18n="craftRuneLabel">3. 選擇元素符文</label>
+                  <div id="craft-runes-list" class="craft-chips"></div>
+                </div>
+              </div>
+
+              <div class="craft-preview-box" data-fstep="forge">
+                <div class="craft-preview-head">
+                  <h3 data-i18n="craftPreviewTitle">神秘鍛造爐 (未知結果)</h3>
+                  <button id="random-pick-btn" class="btn btn-outline btn-sm" type="button">
+                    <span class="ui-ico" data-icon="dice" data-size="14"></span>
+                    <span data-i18n="randomPickBtn">隨機投入配方</span>
+                  </button>
+                </div>
+                <div class="craft-preview-card" id="craft-preview-card"></div>
+                <div class="form-group" style="margin-top:0.75rem">
+                  <label for="custom-weapon-name" data-i18n="customNameLabel">自訂武器名稱</label>
+                  <input id="custom-weapon-name" type="text" maxlength="20" placeholder="" />
+                </div>
+                <button id="craft-forge-btn" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.75rem" type="button">
+                  <span class="ui-ico" data-icon="forge" data-size="18"></span>
+                  <span data-i18n="forgeNowBtn">立即鍛造</span>
+                  (<span id="craft-cost-val">100</span> G)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div id="forge-armor-panel" class="forge-subpanel">
+            <div class="panel-header">
+              <div>
+                <h2 data-i18n="armorCraftTitle">神秘防具鍛造爐</h2>
+                <p class="muted" data-i18n="armorCraftDesc">自由組合「防具藍圖 + 核心材質 + 元素符文」，隨機決定品質詞綴與地形元素加成，並可自訂命名！</p>
+              </div>
+            </div>
+
+            <div class="forge-mobile-steps" data-forge-steps="armor">
+              <button type="button" class="forge-mobile-step-btn active" data-fstep-target="select">1. 選擇配方</button>
+              <button type="button" class="forge-mobile-step-btn" data-fstep-target="forge">2. 鍛造爐</button>
+            </div>
+            <div class="craft-builder">
+              <div class="craft-selectors fstep-active" data-fstep="select">
+                <div class="craft-group">
+                  <label data-i18n="armorBpLabel">1. 投入已獲得的防具藍圖</label>
+                  <div id="armor-bp-list" class="craft-chips"></div>
+                </div>
+                <div class="craft-group">
+                  <label data-i18n="armorMatLabel">2. 投入已獲得的鍛造材料</label>
+                  <div id="armor-mats-list" class="craft-chips"></div>
+                </div>
+                <div class="craft-group">
+                  <label data-i18n="armorRuneLabel">3. 投入已獲得的元素符文</label>
+                  <div id="armor-runes-list" class="craft-chips"></div>
+                </div>
+              </div>
+
+              <div class="craft-preview-box" data-fstep="forge">
+                <div class="craft-preview-head">
+                  <h3 data-i18n="armorPreviewTitle">防具鍛造爐 (未知結果)</h3>
+                  <button id="armor-random-pick-btn" class="btn btn-outline btn-sm" type="button">
+                    <span class="ui-ico" data-icon="dice" data-size="14"></span>
+                    <span data-i18n="randomPickBtn">隨機投入配方</span>
+                  </button>
+                </div>
+                <div class="craft-preview-card" id="armor-preview-card"></div>
+                <div class="form-group" style="margin-top:0.75rem">
+                  <label for="custom-armor-name" data-i18n="customArmorNameLabel">自訂防具名稱</label>
+                  <input id="custom-armor-name" type="text" maxlength="20" placeholder="" />
+                </div>
+                <button id="armor-forge-btn" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.75rem" type="button">
+                  <span class="ui-ico" data-icon="shield" data-size="18"></span>
+                  <span data-i18n="armorCraftBtn">立即鍛造防具</span>
+                  (<span id="armor-craft-cost">45</span> G)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div id="forge-gem-panel" class="forge-subpanel">
+            <div class="panel-header">
+              <div>
+                <h2 data-i18n="gemCraftTitle">輔助寶石鍛造爐</h2>
+                <p class="muted" data-i18n="gemCraftDesc">投入探索獲得的「材料 + 元素符文」，鍛造 11 款輔助寶石（增傷、減冷卻、延長、廣域、暴擊、吸血、元素、擊殺回藍等）！</p>
+              </div>
+            </div>
+
+            <div class="forge-mobile-steps" data-forge-steps="gem">
+              <button type="button" class="forge-mobile-step-btn active" data-fstep-target="select">1. 選擇配方</button>
+              <button type="button" class="forge-mobile-step-btn" data-fstep-target="forge">2. 鍛造爐</button>
+            </div>
+            <div class="craft-builder">
+              <div class="craft-selectors fstep-active" data-fstep="select">
+                <div class="craft-group">
+                  <label data-i18n="gemCraftFocusLabel">1. 選擇輔助寶石類型</label>
+                  <div id="gem-focus-list" class="craft-chips"></div>
+                </div>
+                <div class="craft-group">
+                  <label data-i18n="gemCraftMatLabel">2. 投入鍛造材料</label>
+                  <div id="gem-craft-mats-list" class="craft-chips"></div>
+                </div>
+                <div class="craft-group">
+                  <label data-i18n="gemCraftRuneLabel">3. 投入元素符文</label>
+                  <div id="gem-craft-runes-list" class="craft-chips"></div>
+                </div>
+              </div>
+
+              <div class="craft-preview-box" data-fstep="forge">
+                <div class="craft-preview-head">
+                  <h3 data-i18n="gemFocusPreviewTitle">寶石鍛造爐</h3>
+                  <button id="gem-random-pick-btn" class="btn btn-outline btn-sm" type="button">
+                    <span class="ui-ico" data-icon="dice" data-size="14"></span>
+                    <span data-i18n="randomPickBtn">隨機投入配方</span>
+                  </button>
+                </div>
+                <div class="craft-preview-card" id="gem-preview-card"></div>
+                <button id="gem-forge-btn" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.75rem" type="button">
+                  <span class="ui-ico" data-icon="gem" data-size="18"></span>
+                  <span data-i18n="gemCraftBtn">立即鍛造寶石</span>
+                  (<span id="gem-craft-cost">40</span> G)
+                </button>
+                <button id="gem-goto-skills-btn" class="btn btn-outline btn-sm" style="width:100%;margin-top:0.45rem" type="button">
+                  <span class="ui-ico" data-icon="sparkle" data-size="14"></span>
+                  <span>前往技能欄位鑲嵌</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div id="forge-salvage-panel" class="forge-subpanel">
+            <div class="panel-header">
+              <div>
+                <h2 class="heading-with-ico">
+                  <span class="ui-ico" data-icon="salvage" data-size="20"></span>
+                  <span data-i18n="salvageTitle">裝備分解爐</span>
+                </h2>
+                <p class="muted" data-i18n="salvageDesc">分解未裝備、未鎖定的武器與防具，回收少量鍛造材料、藍圖碎片與金幣（產出低於鍛造消耗）。</p>
+              </div>
+            </div>
+            <div class="salvage-batch-box">
+              <div class="salvage-batch-title" data-i18n="salvageBatchTitle">按稀有度批量分解（自動排除已鎖定、已改名與已鑲寶石裝備）</div>
+              <div class="salvage-rarity-checks">
+                <label class="salvage-check-pill rarity-common"><input type="checkbox" data-salvage-rarity="common" checked /> <span data-i18n="rarityNames.common">普通</span></label>
+                <label class="salvage-check-pill rarity-uncommon"><input type="checkbox" data-salvage-rarity="uncommon" checked /> <span data-i18n="rarityNames.uncommon">精良</span></label>
+                <label class="salvage-check-pill rarity-rare"><input type="checkbox" data-salvage-rarity="rare" /> <span data-i18n="rarityNames.rare">稀有</span></label>
+              </div>
+              <div class="salvage-preview-row">
+                <span class="salvage-preview-label" data-i18n="salvagePreviewLabel">預計回收：</span>
+                <div id="salvage-batch-preview" class="salvage-preview-chips"></div>
+              </div>
+              <div class="salvage-batch-actions">
+                <button id="salvage-batch-btn" class="btn btn-primary btn-sm" type="button">
+                  <span class="ui-ico" data-icon="salvage" data-size="14"></span>
+                  <span data-i18n="salvageBatchBtn">批量分解所選裝備</span>
+                </button>
+              </div>
+              <div class="phase24-note-row">
+                <span data-i18n="salvageRuleNote">鎖定僅防止誤分解與批量出售，不影響非教學區死亡全失規則。</span>
+                <span data-i18n="salvageMatCapNote">自製裝備返還材質不高於鍛造所用材質階級，防止洗材。</span>
+              </div>
+            </div>
+            <div id="salvage-items-list" class="salvage-items-list"></div>
+            <div id="salvage-pager" class="overlay-pager hidden"></div>
+          </div>
+
+          
+          <div id="forge-convert-panel" class="forge-subpanel">
+            <div class="panel-header">
+              <div>
+                <h2 class="heading-with-ico">
+                  <span class="ui-ico" data-icon="convert" data-size="20"></span>
+                  <span data-i18n="convertTitle">同系鍛造材料轉換</span>
+                </h2>
+                <p class="muted" data-i18n="convertDesc">低階材料可 3 換 1 合成高一階；高階亦可 1 換 2 拆回低一階（固定 33% 損耗防止無限刷）。</p>
+              </div>
+            </div>
+            <div class="convert-mode-bar">
+              <button id="convert-mode-upgrade" class="btn btn-primary btn-sm active" type="button" data-i18n="convertModeUpgrade">高階合成 (3 → 1)</button>
+              <button id="convert-mode-downgrade" class="btn btn-outline btn-sm" type="button" data-i18n="convertModeDowngrade">低階拆分 (1 → 2，損耗 33%)</button>
+            </div>
+            <div class="phase24-info-banner" data-i18n="convertAntiLoopNote">防刷提示：3 顆低階 → 1 顆高階 → 拆回 2 顆低階，固定淨損 1 顆低階材料與手續費。</div>
+            <div id="convert-recipes-list" class="convert-recipes-list"></div>
+            <div id="convert-pager" class="overlay-pager hidden"></div>
+          </div>
+
+          
+          <div id="forge-reforge-panel" class="forge-subpanel">
+            <div class="panel-header">
+              <div>
+                <h2 class="heading-with-ico">
+                  <span class="ui-ico" data-icon="reforge" data-size="20"></span>
+                  <span data-i18n="reforgeTitle">詞綴重鑄台</span>
+                </h2>
+                <p class="muted" data-i18n="reforgeDesc">消耗鍛造材料與金幣重鑄自製裝備隨機詞綴。最多可鎖定 1 條詞綴（成本提高），未確認前不會覆蓋原裝備！</p>
+              </div>
+            </div>
+            <div class="reforge-mobile-steps" data-forge-steps="reforge">
+              <button type="button" class="reforge-mobile-step-btn active" data-fstep-target="select">1. 選擇裝備</button>
+              <button type="button" class="reforge-mobile-step-btn" data-fstep-target="forge">2. 重鑄台</button>
+            </div>
+            <div class="reforge-layout">
+              <div class="reforge-list-wrap fstep-active" data-fstep="select">
+                <div id="reforge-items-list" class="reforge-items-list"></div>
+                <div id="reforge-pager" class="overlay-pager hidden"></div>
+              </div>
+              <div id="reforge-workbench" class="reforge-workbench" data-fstep="forge"></div>
+            </div>
+          </div>
+
+          
+          <div id="forge-shop-panel" class="forge-subpanel">
+            <div class="shop-filters">
+              <button class="filter-btn active" data-shop-filter="all" type="button" data-i18n="filterAll">全部</button>
+              <button class="filter-btn" data-shop-filter="weapon" type="button" data-i18n="filterWeapon">武器</button>
+              <button class="filter-btn" data-shop-filter="armor" type="button" data-i18n="filterArmor">防具</button>
+              <button class="filter-btn" data-shop-filter="consumable" type="button" data-i18n="filterConsumable">藥水</button>
+            </div>
+            <div id="shop-grid" class="shop-grid"></div>
+            <div id="shop-pager" class="overlay-pager hidden"></div>
+          </div>
+          </div>
+        </div>
+
+        
+        <div id="tab-warehouse" class="tab-panel">
+          <div class="game-win-header">
+            <div class="game-win-head-left">
+              <strong class="game-win-title">
+                <span class="ui-ico" data-icon="warehouse" data-size="18"></span>
+                <span data-i18n="warehouseTitle">城鎮倉庫</span>
+              </strong>
+            </div>
+            <div class="game-win-head-right">
+              <span class="gem-pill win-head-pill">
+                <span class="ui-ico" data-icon="rename" data-size="14"></span>
+                <span id="rename-tickets-badge">改名券: 0</span>
+              </span>
+              <button type="button" class="btn-win-close" data-close-stage-win aria-label="關閉">×</button>
+            </div>
+          </div>
+          <div class="stage-win-body">
+
+          <div class="wh-subtabs" id="wh-subtabs">
+            <button type="button" class="wh-subtab-btn active" data-wh-tab="grid">倉庫格陣</button>
+            <button type="button" class="wh-subtab-btn" data-wh-tab="loadouts">裝備方案與維修</button>
+            <button type="button" class="wh-subtab-btn" data-wh-tab="reserve">後備與武器塚</button>
+          </div>
+
+          <div class="wh-subpanel active" data-wh-panel="grid">
+          <div class="warehouse-section wh-grid-section">
+            <div class="section-title-row">
+              <h3 class="section-title">
+                <span class="ui-ico" data-icon="warehouse" data-size="16"></span>
+                <span data-i18n="warehouseGridTitle">城鎮倉庫格子 (支援拖放整理與堆疊)</span>
+              </h3>
+              <div class="warehouse-head-actions">
+                <span id="warehouse-count-badge" class="count-pill">0/96</span>
+                <button id="lock-wh-btn" class="btn btn-outline btn-sm" type="button" disabled>
+                  <span class="ui-ico" data-icon="lock" data-size="14"></span>
+                  <span id="lock-wh-btn-label" data-i18n="lockItemBtn">鎖定</span>
+                </button>
+                <button id="rotate-wh-btn" class="btn btn-outline btn-sm" type="button" disabled>
+                  <span class="ui-ico" data-icon="flip" data-size="14"></span>
+                  <span data-i18n="rotateSelectedBtn">旋轉</span>
+                </button>
+                <button id="sort-warehouse-btn" class="btn btn-outline btn-sm" type="button">
+                  <span class="ui-ico" data-icon="sort" data-size="14"></span>
+                  <span data-i18n="autoSortBtn">自動整理</span>
+                </button>
+              </div>
+            </div>
+            <div id="wh-selected-bar" class="wh-selected-bar">
+              <span class="muted" data-i18n="whSelectedNone">點擊倉庫物品可鎖定／解鎖或旋轉</span>
+            </div>
+            <div id="warehouse-grid" class="shape-grid-wrap warehouse-shape-grid"></div>
+          </div>
+          </div>
+
+          <div class="wh-subpanel" data-wh-panel="loadouts">
+          <div class="warehouse-section">
+            <h3 class="section-title">
+              <span class="ui-ico" data-icon="shield" data-size="16"></span>
+              <span data-i18n="loadoutsTitle">3 套裝備方案 (一鍵換裝)</span>
+            </h3>
+            <div id="warehouse-loadouts-grid" class="loadouts-grid"></div>
+          </div>
+
+          <div class="warehouse-section">
+            <h3 class="section-title">
+              <span class="ui-ico" data-icon="anvil" data-size="16"></span>
+              <span data-i18n="damagedGearTitle">受損待修裝備 (受保返還)</span>
+            </h3>
+            <div id="warehouse-damaged-list" class="damaged-list"></div>
+          </div>
+          </div>
+
+          <div class="wh-subpanel" data-wh-panel="reserve">
+          <div class="warehouse-section">
+            <h3 class="section-title">
+              <span class="ui-ico" data-icon="bag" data-size="16"></span>
+              <span data-i18n="reserveGearTitle">倉庫後備裝備與素材</span>
+            </h3>
+            <div id="warehouse-reserve-gear" class="reserve-gear-grid"></div>
+            <div id="wh-reserve-pager" class="overlay-pager hidden"></div>
+            <div id="warehouse-materials-summary" class="materials-summary"></div>
+          </div>
+
+          <div class="warehouse-section">
+            <h3 class="section-title">
+              <span class="ui-ico" data-icon="grave" data-size="16"></span>
+              <span data-i18n="graveyardTitle">武器塚</span>
+            </h3>
+            <p class="muted" style="margin-bottom:0.55rem" data-i18n="graveyardDesc">曾自訂命名的武器於非教學區戰死後將留名於此，可消耗對應藍圖重鑄同名武器。</p>
+            <div id="weapon-graveyard-list" class="graveyard-grid"></div>
+          </div>
+          </div>
+          </div>
+        </div>
+
+        
+        <div id="tab-wardrobe" class="tab-panel">
+          <div class="game-win-header">
+            <div class="game-win-head-left">
+              <strong class="game-win-title">
+                <span class="ui-ico" data-icon="wardrobe" data-size="18"></span>
+                <span data-i18n="wardrobeTitle">城鎮造型工坊</span>
+              </strong>
+            </div>
+            <div class="game-win-head-right">
+              <span id="wardrobe-saved-badge" class="wardrobe-saved-badge win-head-badge">
+                <span class="ui-ico" data-icon="check" data-size="13"></span>
+                <span data-i18n="wardrobeSavedHint">已即時儲存</span>
+              </span>
+              <button type="button" class="btn-win-close" data-close-stage-win aria-label="關閉">×</button>
+            </div>
+          </div>
+          <div class="stage-win-body">
+          <div class="avatar-editor-grid">
+            <div class="avatar-preview-card wardrobe-preview-card">
+              <canvas id="wardrobe-avatar-canvas" width="180" height="180"></canvas>
+              <div class="avatar-preview-actions">
+                <button id="wardrobe-avatar-random" class="btn btn-outline btn-sm" type="button">
+                  <span class="ui-ico" data-icon="dice" data-size="14"></span>
+                  <span data-i18n="avatarRandomBtn">隨機造型</span>
+                </button>
+                <button id="wardrobe-avatar-flip" class="btn btn-ghost btn-sm" type="button">
+                  <span class="ui-ico" data-icon="flip" data-size="14"></span>
+                  <span data-i18n="avatarFlipBtn">轉向</span>
+                </button>
+              </div>
+            </div>
+            <div id="wardrobe-avatar-controls" class="avatar-controls-panel"></div>
+          </div>
+          </div>
+        </div>
+
+        
+        <div id="tab-gemshop" class="tab-panel">
+          <div class="game-win-header">
+            <div class="game-win-head-left">
+              <strong class="game-win-title">
+                <span class="ui-ico" data-icon="gem" data-size="18"></span>
+                <span data-i18n="gemShopTitle">城鎮便利商城（測試版）</span>
+              </strong>
+              <span class="mall-test-badge win-head-badge" data-i18n="gemTestCurrencyTag">測試貨幣</span>
+            </div>
+            <button type="button" class="btn-win-close" data-close-stage-win aria-label="關閉">×</button>
+          </div>
+          <div class="stage-win-body">
+          <div class="panel-header mall-header">
+            <div class="gem-disclaimer">
+              <span class="ui-ico" data-icon="alert" data-size="14"></span>
+              <span data-i18n="gemShopDisclaimer">純測試原型：僅使用測試貨幣（假寶石）與遊戲金幣，絕無真課金。只賣方便與純外觀，不賣戰力／死亡保險／復活／神裝。</span>
+            </div>
+            <div class="gem-header-actions">
+              <span class="gold-pill heading-with-ico">
+                <span class="ui-ico" data-icon="coin" data-size="15"></span>
+                <strong id="mall-gold-balance">0</strong>
+              </span>
+              <span class="gem-pill">
+                <span class="ui-ico" data-icon="gem" data-size="15"></span>
+                <strong id="gem-shop-balance">500</strong>
+                <small class="gem-test-mini" data-i18n="gemTestCurrencyTag">測試貨幣</small>
+              </span>
+              <button id="btn-claim-test-gems" class="btn btn-success btn-sm" type="button">
+                <span class="ui-ico" data-icon="gift" data-size="14"></span>
+                <span data-i18n="gemFreeTestBtn">領取測試寶石 (+300)</span>
+              </button>
+            </div>
+          </div>
+          <div id="gem-purchase-result" class="gem-receipt-banner hidden"></div>
+
+          <div class="mall-subtabs" id="mall-subtabs">
+            <button type="button" class="mall-subtab-btn active" data-mall-tab="convenience">方便功能</button>
+            <button type="button" class="mall-subtab-btn" data-mall-tab="cosmetic">純外觀</button>
+            <button type="button" class="mall-subtab-btn" data-mall-tab="monthly">月卡雛形</button>
+          </div>
+
+          <section class="mall-section mall-subpanel active" data-mall-panel="convenience">
+            <h3 class="section-title heading-with-ico">
+              <span class="ui-ico" data-icon="warehouse" data-size="16"></span>
+              <span data-i18n="mallSecConvenience">方便功能（可用測試寶石或金幣）</span>
+            </h3>
+            <div id="mall-convenience-grid" class="mall-grid"></div>
+          </section>
+
+          <section class="mall-section mall-subpanel" data-mall-panel="cosmetic">
+            <h3 class="section-title heading-with-ico">
+              <span class="ui-ico" data-icon="wardrobe" data-size="16"></span>
+              <span data-i18n="mallSecCosmetic">純外觀（無數值加成·不可重複購買）</span>
+            </h3>
+            <div class="mall-cosmetic-bar">
+              <button id="btn-toggle-aura" class="btn btn-outline btn-sm hidden" type="button">星輝光效：關閉</button>
+              <button id="btn-hide-town-pet" class="btn btn-outline btn-sm hidden" type="button" data-i18n="petNoneLabel">收起小寵物</button>
+            </div>
+            <div id="mall-cosmetic-grid" class="mall-grid"></div>
+          </section>
+
+          <section class="mall-section mall-subpanel" data-mall-panel="monthly">
+            <div class="section-title-row">
+              <h3 class="section-title heading-with-ico">
+                <span class="ui-ico" data-icon="crown" data-size="16"></span>
+                <span data-i18n="mallSecMonthly">月卡雛形（測試版·無死亡保險）</span>
+              </h3>
+              <span id="monthly-card-badge" class="count-pill">月卡未啟用（測試版）</span>
+            </div>
+            <div id="mall-monthly-box" class="mall-monthly-box"></div>
+          </section>
+          </div>
+        </div>
+
+        
+        <div id="tab-bounty" class="tab-panel">
+          <div class="game-win-header">
+            <div class="game-win-head-left">
+              <strong class="game-win-title">
+                <span class="ui-ico" data-icon="bounty" data-size="18"></span>
+                <span data-i18n="bountyTitle">城鎮冒險委託板</span>
+              </strong>
+            </div>
+            <button type="button" class="btn-win-close" data-close-stage-win aria-label="關閉">×</button>
+          </div>
+          <div class="stage-win-body">
+          <div class="panel-header bounty-header">
+            <div class="muted" style="font-size:0.78rem" id="bounty-date-label">委託日期：-</div>
+            <div class="bounty-meta-pills">
+              <span id="bounty-active-pill" class="count-pill">進行中：0/3</span>
+              <span id="bounty-wh-pill" class="count-pill">倉庫：0/96</span>
+            </div>
+          </div>
+
+          <div id="bounty-ticket-bar" class="bounty-ticket-bar">
+            <span id="bounty-tickets-pill" class="count-pill">刷新券 0 · 加成券 0</span>
+            <button id="btn-toggle-bounty-boost" class="btn btn-outline btn-sm" type="button">加成券：關閉 (0)</button>
+          </div>
+
+          <section class="bounty-section">
+            <h3 class="section-title heading-with-ico">
+              <span class="ui-ico" data-icon="compass" data-size="16"></span>
+              <span data-i18n="bountyActiveTitle">進行中委託</span>
+            </h3>
+            <div id="bounty-active-list" class="bounty-list"></div>
+          </section>
+
+          <section class="bounty-section">
+            <h3 class="section-title heading-with-ico">
+              <span class="ui-ico" data-icon="scroll" data-size="16"></span>
+              <span data-i18n="bountyDailyTitle">今日可接委託（每日重置）</span>
+            </h3>
+            <div id="bounty-daily-list" class="bounty-list"></div>
+          </section>
+          </div>
+        </div>
+
+        
+        <div id="tab-training" class="tab-panel">
+          <div class="game-win-header">
+            <div class="game-win-head-left">
+              <strong class="game-win-title">
+                <span class="ui-ico" data-icon="dummy" data-size="18"></span>
+                <span data-i18n="trainingTitle">招牌技能訓練場（零消耗模擬）</span>
+              </strong>
+            </div>
+            <div class="game-win-head-right">
+              <button id="btn-training-open-skills" class="btn btn-outline btn-xs training-open-skills-btn" type="button">
+                <span class="ui-ico" data-icon="sparkle" data-size="13"></span>
+                <span>開啟技能欄</span>
+              </button>
+              <button type="button" class="btn-win-close" data-close-stage-win aria-label="關閉">×</button>
+            </div>
+          </div>
+          <div class="stage-win-body">
+          <div id="training-mobile-tabs" class="training-mobile-tabs" role="tablist" aria-label="訓練場與技能欄位切換">
+            <button type="button" class="tr-mob-tab-btn active" data-tr-mob-tab="training">訓練場</button>
+            <button type="button" class="tr-mob-tab-btn" data-tr-mob-tab="skills">技能欄位</button>
+          </div>
+          <div id="tr-view-tabs" class="tr-view-tabs" role="tablist" aria-label="訓練場分頁">
+            <button type="button" class="tr-view-btn active" data-tr-view="sim">技能模擬器</button>
+            <button type="button" class="tr-view-btn" data-tr-view="snapshots">配裝快照 A/B</button>
+          </div>
+          <div class="tr-view-panel active" data-tr-view-panel="sim">
+          <div class="phase25-safe-banner" data-i18n="trainingSafeBanner">安全規則：零掉落、不扣藥水／材料／金幣、不會死亡、不影響委託／圖鑑；離開即回城鎮正中間並回滿 HP/MP。</div>
+
+          <div class="training-toolbar">
+            <div class="tr-group">
+              <button class="btn btn-primary btn-sm active" data-tr-formation="single" type="button" data-i18n="trainingFormSingle">單體木樁</button>
+              <button class="btn btn-outline btn-sm" data-tr-formation="line3" type="button" data-i18n="trainingFormLine3">三隻排開</button>
+              <button class="btn btn-outline btn-sm" data-tr-formation="cross4" type="button" data-i18n="trainingFormCross4">十字包圍</button>
+              <select id="tr-dummy-affix" class="behavior-select tr-affix-select" aria-label="Dummy Affix">
+                <option value="none" data-i18n="trDummyNone">無詞綴</option>
+                <option value="heavy_armor" data-i18n="trDummyHeavy">重甲（高防）</option>
+                <option value="thorns" data-i18n="trDummyThorns">荊棘（反傷）</option>
+                <option value="elem_shield_flame" data-i18n="trDummyFlame">烈焰護盾</option>
+                <option value="elem_shield_frost" data-i18n="trDummyFrost">寒冰護盾</option>
+              </select>
+            </div>
+            <div class="tr-group">
+              <button id="tr-play-btn" class="btn btn-primary btn-sm" type="button">
+                <span class="ui-ico" data-icon="play" data-size="14"></span>
+                <span id="tr-play-text" data-i18n="trainingPlayBtn">播放模擬</span>
+              </button>
+              <button id="tr-step-btn" class="btn btn-outline btn-sm" type="button">
+                <span class="ui-ico" data-icon="step" data-size="14"></span>
+                <span data-i18n="trainingStepBtn">單次施放</span>
+              </button>
+              <button id="tr-reset-btn" class="btn btn-outline btn-sm" type="button" data-i18n="trainingResetBtn">重播</button>
+              <button id="tr-speed-btn" class="btn btn-ghost btn-sm" type="button"><span id="tr-speed-text">1x</span></button>
+            </div>
+          </div>
+
+          <div class="training-canvas-wrap">
+            <canvas id="training-canvas" width="540" height="420"></canvas>
+            <div class="training-status-row">
+              <div id="training-sim-status" class="training-sim-status">招牌技能 · 模擬 MP 0/0 · 木樁 DEF=4</div>
+              <div id="tr-aim-dir-bar" class="preview-dir-bar tr-dir-bar" role="group" aria-label="訓練場攻擊方向">
+                <button type="button" class="tr-dir-btn active" data-tr-dir="auto">自動</button>
+                <button type="button" class="tr-dir-btn" data-tr-dir="up">上</button>
+                <button type="button" class="tr-dir-btn" data-tr-dir="down">下</button>
+                <button type="button" class="tr-dir-btn" data-tr-dir="left">左</button>
+                <button type="button" class="tr-dir-btn" data-tr-dir="right">右</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="training-analytics-box" class="training-analytics-box">
+            <div id="training-summary-grid" class="training-summary-grid"></div>
+            <div id="training-mp-verdict" class="tr-mp-badge"></div>
+            <div class="tr-formula-note" data-i18n="trainingFormulaNote">估算方式：完全沿用實戰公式（武器招牌技能＋全部已鑲嵌輔助寶石、期望暴擊、防禦減免、連鎖 0.72×、普攻 +5 MP／擊殺回藍；木樁 DEF=4）。</div>
+            <div class="ab-table-wrap">
+              <table class="training-step-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="trainingStepHeader">類型</th>
+                    <th data-i18n="trainingSkillHeader">招牌技能與輔助</th>
+                    <th data-i18n="trainingTilesHeader">範圍／命中</th>
+                    <th data-i18n="trainingDmgHeader">傷害（佔比）</th>
+                    <th data-i18n="trainingCostHeader">MP / CD</th>
+                  </tr>
+                </thead>
+                <tbody id="training-steps-body"></tbody>
+              </table>
+            </div>
+          </div>
+          </div>
+
+          <div class="tr-view-panel" data-tr-view-panel="snapshots">
+          <div id="training-snapshots-box" class="training-snapshots-box">
+            <div class="snap-section-head">
+              <h3 class="heading-with-ico">
+                <span class="ui-ico" data-icon="snapshot" data-size="18"></span>
+                <span data-i18n="snapshotTitle">配裝快照與 A/B 對照</span>
+              </h3>
+              <p class="muted" style="font-size:0.75rem;margin:0.15rem 0 0" data-i18n="snapshotDesc">儲存目前裝備＋輔助寶石鑲嵌＋行為設定（至少 3 格，可改名）。套用前嚴格檢查缺件並原子執行，絕不食裝。</p>
+            </div>
+            <div id="snapshot-cards-grid" class="snapshot-cards-grid"></div>
+            <div id="snapshot-ab-panel" class="ab-compare-box hidden"></div>
+          </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <aside class="side-column">
+        <nav class="side-tabs" aria-label="遊戲功能">
+          <button class="side-tab-btn" data-side-tab="stats" type="button">
+            <span class="ui-ico" data-icon="stats" data-size="18"></span>
+            <span data-i18n="tabStats">能力數值</span>
+            <span id="stat-points-badge" class="badge-dot hidden">0</span>
+          </button>
+          <button class="side-tab-btn" data-side-tab="skills" type="button">
+            <span class="ui-ico" data-icon="sparkle" data-size="18"></span>
+            <span data-i18n="tabSkills">技能欄位</span>
+          </button>
+          <button class="side-tab-btn" data-side-tab="behavior" type="button">
+            <span class="ui-ico" data-icon="behavior" data-size="18"></span>
+            <span data-i18n="tabBehavior">行為設定</span>
+          </button>
+          <button class="side-tab-btn" data-side-tab="inventory" type="button">
+            <span class="ui-ico" data-icon="bag" data-size="18"></span>
+            <span data-i18n="tabInventory">背包空間</span>
+            <span id="inv-count-badge" class="count-pill">0/96</span>
+          </button>
+          <button class="side-tab-btn" data-side-tab="codex" type="button">
+            <span class="ui-ico" data-icon="codex" data-size="18"></span>
+            <span data-i18n="tabCodex">圖鑑</span>
+            <span id="codex-milestone-badge" class="badge-dot hidden">0</span>
+          </button>
+        </nav>
+
+        <div id="side-drawer-window" class="side-drawer-window hidden" role="dialog" aria-modal="false">
+          <div class="side-drawer-header">
+            <div class="side-drawer-head-left">
+              <button id="btn-drawer-back-training" class="btn btn-outline btn-xs drawer-back-training-btn hidden" type="button">← 返回訓練場</button>
+              <strong id="side-drawer-title" class="side-drawer-title">能力數值</strong>
+            </div>
+            <button id="btn-close-side-drawer" class="btn-drawer-close" type="button" aria-label="關閉">×</button>
+          </div>
+          <div class="side-drawer-body">
+
+        
+        <div id="side-stats" class="side-panel active">
+          <div class="stats-subtabs">
+            <button class="stats-subtab-btn active" data-stats-sub="attributes" type="button">
+              <span class="ui-ico" data-icon="stats" data-size="14"></span>
+              <span data-i18n="tabBaseStats">屬性與配點</span>
+            </button>
+            <button class="stats-subtab-btn" data-stats-sub="sets" type="button">
+              <span class="ui-ico" data-icon="shield" data-size="14"></span>
+              <span data-i18n="tabSets">套裝總覽</span>
+              <span id="active-sets-badge" class="count-pill hidden">0</span>
+            </button>
+            <button class="stats-subtab-btn" data-stats-sub="talents" type="button">
+              <span class="ui-ico" data-icon="talent" data-size="14"></span>
+              <span data-i18n="tabTalents">天賦樹</span>
+              <span id="talent-points-badge" class="badge-dot hidden">0</span>
+            </button>
+          </div>
+
+          <div id="stats-sub-attributes" class="stats-subpanel active">
+            <div class="section-box">
+              <h3 class="section-title" data-i18n="equippedTitle">當前裝備</h3>
+              <div class="equip-slots-5" id="stats-equip-summary"></div>
+              <div id="stats-active-sets-strip" class="active-sets-strip"></div>
+            </div>
+
+            <div class="section-box">
+              <h3 class="section-title" data-i18n="combatStatsTitle">戰鬥能力值</h3>
+              <div class="stats-grid" id="derived-stats-grid"></div>
+            </div>
+
+            <div class="section-box">
+              <div class="section-title-row">
+                <h3 class="section-title" data-i18n="baseStatsTitle">基礎屬性配點</h3>
+                <span class="points-pill"><span data-i18n="availPoints">可用點數</span>: <strong id="avail-points-val">0</strong></span>
+              </div>
+              <div class="alloc-list" id="alloc-stats-list"></div>
+            </div>
+          </div>
+
+          <div id="stats-sub-sets" class="stats-subpanel">
+            <div class="section-box sets-overview-box">
+              <div class="section-title-row">
+                <h3 class="section-title heading-with-ico">
+                  <span class="ui-ico" data-icon="shield" data-size="15"></span>
+                  <span data-i18n="setSectionTitle">材料系套裝效果</span>
+                </h3>
+                <span id="sets-overview-count-pill" class="count-pill">0/7</span>
+              </div>
+              <div id="sets-overview-grid" class="sets-overview-grid"></div>
+            </div>
+          </div>
+
+          <div id="stats-sub-talents" class="stats-subpanel">
+            <div class="section-box">
+              <div class="talent-header-bar">
+                <div class="talent-points-info">
+                  <span class="points-pill"><span data-i18n="talentPointsLabel">可用天賦點</span>: <strong id="talent-avail-val">0</strong></span>
+                  <span class="count-pill"><span data-i18n="talentSpentLabel">已投入</span> <strong id="talent-spent-val">0</strong>/20</span>
+                </div>
+                <button id="btn-reset-talents" class="btn btn-outline btn-sm" type="button" data-i18n="talentResetBtn">免費重置</button>
+              </div>
+              <p class="muted talent-safe-note" data-i18n="talentDeathSafeNote">天賦點數與加成在死亡後永久保留</p>
+              <div class="talent-legend">
+                <span class="tl-dot" style="--tc:#47c97f">採集</span>
+                <span class="tl-dot" style="--tc:#f5b942">負重</span>
+                <span class="tl-dot" style="--tc:#38bdf8">撤離</span>
+                <span class="tl-dot" style="--tc:#fb923c">元素</span>
+                <span class="tl-dot" style="--tc:#f87171">生命</span>
+              </div>
+              <div id="talent-tree-stage" class="talent-tree-stage"></div>
+              <div id="talent-detail-box" class="talent-detail-box"></div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="side-skills" class="side-panel">
+          <div class="section-box skill-workshop-box">
+            <div class="section-title-row">
+              <h3 class="section-title heading-with-ico">
+                <span class="ui-ico" data-icon="gem" data-size="16"></span>
+                <span data-i18n="skillsTitle">招牌技能與輔助寶石</span>
+              </h3>
+              <button id="btn-goto-gem-forge" class="btn btn-primary btn-sm" type="button">
+                <span class="ui-ico" data-icon="forge" data-size="13"></span>
+                <span data-i18n="goForgeGemsBtn">鍛造輔助寶石</span>
+              </button>
+            </div>
+            <p class="muted" style="font-size:0.72rem;margin-bottom:0.45rem" data-i18n="autoSkillDesc">每把武器自帶專屬「招牌技能」（冷卻好自動施放）！所有已鑲嵌的輔助寶石會同時生效，強化此招牌技能。</p>
+
+            
+            <div id="skill-weapon-switcher" class="skill-weapon-bar">
+              <label for="skill-weapon-select" class="skill-weapon-label">快速換武器</label>
+              <select id="skill-weapon-select" class="behavior-select skill-weapon-select" aria-label="快速切換武器"></select>
+            </div>
+
+            
+            <div id="skill-shape-preview-box" class="skill-preview-box sig-preview-fixed">
+              <div class="sig-preview-top">
+                <small data-i18n="signatureSkillTitle">武器招牌技能</small>
+                <div id="skill-preview-dir-bar" class="preview-dir-bar" role="group" aria-label="預覽攻擊方向">
+                  <button type="button" class="sp-dir-btn active" data-sp-dir="auto">自動</button>
+                  <button type="button" class="sp-dir-btn" data-sp-dir="up">上</button>
+                  <button type="button" class="sp-dir-btn" data-sp-dir="down">下</button>
+                  <button type="button" class="sp-dir-btn" data-sp-dir="left">左</button>
+                  <button type="button" class="sp-dir-btn" data-sp-dir="right">右</button>
+                </div>
+                <span id="sig-elem-badge" class="sig-elem-pill">物理</span>
+              </div>
+              <div id="skill-preview-zoom" class="skill-preview-zoom">
+                <div id="skill-preview-grid" class="skill-preview-grid"></div>
+                <div class="skill-preview-meta">
+                  <div id="skill-preview-header" class="skill-preview-header"></div>
+                  <div id="skill-preview-stats" class="skill-preview-stats"></div>
+                </div>
+              </div>
+            </div>
+
+            
+            <div id="skill-socket-board" class="skill-socket-board"></div>
+
+            
+            <div class="gem-tray-section">
+              <div class="gem-tray-head">
+                <strong class="heading-with-ico">
+                  <span class="ui-ico" data-icon="bag" data-size="14"></span>
+                  <span data-i18n="gemTrayTitle">背包輔助寶石 (拖放至上方插槽或點擊鑲入)</span>
+                </strong>
+              </div>
+              <div id="skill-gem-tray" class="gem-tray-grid"></div>
+              <div id="skill-gem-pager" class="overlay-pager hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="side-behavior" class="side-panel">
+          <div id="behavior-side-host">
+          <div id="behavior-settings-box" class="section-box">
+            <h3 class="section-title" data-i18n="behaviorTitle">掛機行為設定</h3>
+            <div class="beh-subtabs" id="beh-subtabs">
+              <button type="button" class="beh-subtab-btn active" data-beh-tab="ratios">比例與門檻</button>
+              <button type="button" class="beh-subtab-btn" data-beh-tab="policy">進階與掛機策略</button>
+            </div>
+            <div class="beh-two-col">
+            <div class="beh-col beh-col-left active" data-beh-panel="ratios">
+            <div class="behavior-row" style="margin-bottom:0.25rem">
+              <small class="muted" data-i18n="behaviorPresetsLabel">預設方案</small>
+            </div>
+            <div class="preset-btn-grid">
+              <button class="preset-btn" data-behavior-preset="conservative" type="button">
+                <span class="ui-ico" data-icon="shield" data-size="14"></span>
+                <span data-i18n="presetNames.conservative">保守</span>
+              </button>
+              <button class="preset-btn active" data-behavior-preset="balanced" type="button">
+                <span class="ui-ico" data-icon="compass" data-size="14"></span>
+                <span data-i18n="presetNames.balanced">平衡</span>
+              </button>
+              <button class="preset-btn" data-behavior-preset="greedy" type="button">
+                <span class="ui-ico" data-icon="sword" data-size="14"></span>
+                <span data-i18n="presetNames.greedy">貪婪</span>
+              </button>
+              <button class="preset-btn" data-behavior-preset="gatherer" type="button">
+                <span class="ui-ico" data-icon="tree" data-size="14"></span>
+                <span data-i18n="presetNames.gatherer">採集專用</span>
+              </button>
+            </div>
+
+            <div class="behavior-slider-group">
+              <div class="behavior-slider-head">
+                <label for="slider-ratio-combat" data-i18n="ratioCombat">搵怪戰鬥</label>
+                <strong id="val-ratio-combat">50%</strong>
+              </div>
+              <input id="slider-ratio-combat" class="behavior-range" type="range" min="0" max="100" step="5" value="50" />
+            </div>
+            <div class="behavior-slider-group">
+              <div class="behavior-slider-head">
+                <label for="slider-ratio-gather" data-i18n="ratioGather">採集資源</label>
+                <strong id="val-ratio-gather">30%</strong>
+              </div>
+              <input id="slider-ratio-gather" class="behavior-range" type="range" min="0" max="100" step="5" value="30" />
+            </div>
+            <div class="behavior-slider-group">
+              <div class="behavior-slider-head">
+                <label for="slider-ratio-chest" data-i18n="ratioChest">探索寶箱</label>
+                <strong id="val-ratio-chest">20%</strong>
+              </div>
+              <input id="slider-ratio-chest" class="behavior-range" type="range" min="0" max="100" step="5" value="20" />
+            </div>
+            <div class="ratio-sum-row">
+              <span id="ratio-sum-badge" class="ratio-sum-badge">總和 100%</span>
+            </div>
+
+            <div class="behavior-slider-group">
+              <div class="behavior-slider-head">
+                <label for="behavior-retreat-hp" data-i18n="retreatHpLabel">血量逃離門檻</label>
+                <strong id="val-retreat-hp">25%</strong>
+              </div>
+              <input id="behavior-retreat-hp" class="behavior-range danger-range" type="range" min="0" max="95" step="5" value="25" />
+            </div>
+            <div class="behavior-slider-group">
+              <div class="behavior-slider-head">
+                <label for="behavior-potion-hp" data-i18n="potionHpLabel">自動飲藥門檻</label>
+                <strong id="val-potion-hp">40%</strong>
+              </div>
+              <input id="behavior-potion-hp" class="behavior-range heal-range" type="range" min="10" max="80" step="5" value="40" />
+            </div>
+            <div class="behavior-slider-group">
+              <div class="behavior-slider-head">
+                <label for="behavior-bag-retreat" data-i18n="bagRetreatLabel">戰利品／背包滿載撤離</label>
+                <strong id="val-bag-retreat">90%</strong>
+              </div>
+              <input id="behavior-bag-retreat" class="behavior-range" type="range" min="50" max="100" step="1" value="90" />
+            </div>
+            </div>
+
+            <div class="beh-col beh-col-right" data-beh-panel="policy">
+            <div class="behavior-row">
+              <label data-i18n="targetIdleLabel">目標掛機時間</label>
+              <div class="idle-target-btns" id="behavior-target-idle">
+                <button type="button" class="idle-target-btn" data-idle-target="30m" data-i18n="targetIdle30m">30分鐘</button>
+                <button type="button" class="idle-target-btn active" data-idle-target="1h" data-i18n="targetIdle1h">1小時</button>
+                <button type="button" class="idle-target-btn" data-idle-target="3h" data-i18n="targetIdle3h">3小時</button>
+              </div>
+            </div>
+            <div class="behavior-row">
+              <label for="behavior-auto-salvage" data-i18n="autoSalvageLabel">自動分解低階裝備</label>
+              <select id="behavior-auto-salvage" class="behavior-select">
+                <option value="off" data-i18n="autoSalvageOff">關閉</option>
+                <option value="common" data-i18n="autoSalvageCommon">自動分解普通（白裝）</option>
+                <option value="uncommon" data-i18n="autoSalvageUncommon">分解精良以下（白+綠）</option>
+              </select>
+            </div>
+            <div id="behavior-idle-note" class="muted" style="font-size:0.64rem;margin:0.12rem 0 0.28rem;line-height:1.25">藍圖、寶石、稀有以上與已改名武器永久保留不分解。</div>
+            <div class="behavior-row">
+              <label for="behavior-auto-resume" data-i18n="autoResumeLabel">手動無操作自動回復</label>
+              <select id="behavior-auto-resume" class="behavior-select">
+                <option value="5" data-i18n="autoResume5">5 秒</option>
+                <option value="10" data-i18n="autoResume10">10 秒</option>
+                <option value="15" selected data-i18n="autoResume15">15 秒 (預設)</option>
+              </select>
+            </div>
+            <div class="behavior-row">
+              <label for="behavior-elite-policy" data-i18n="elitePolicyLabel">精英怪策略</label>
+              <select id="behavior-elite-policy" class="behavior-select">
+                <option value="engage" data-i18n="elitePolicyEngage">主動挑戰精英</option>
+                <option value="normal" selected data-i18n="elitePolicyNormal">正常（預設）</option>
+                <option value="avoid" data-i18n="elitePolicyAvoid">避開精英（被打仍還手）</option>
+              </select>
+            </div>
+            <label class="toggle-chip" style="width:100%;justify-content:space-between;padding:0.42rem 0.65rem;margin-top:0.3rem">
+              <span data-i18n="autoPotionLabel">啟用自動飲藥</span>
+              <input type="checkbox" id="auto-potion-toggle" checked />
+            </label>
+            <div id="behavior-custom-slots-box" class="custom-presets-box"></div>
+            </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        
+        <div id="side-inventory" class="side-panel">
+          <div class="inv-subtabs" id="inv-subtabs">
+            <button type="button" class="inv-subtab-btn active" data-inv-tab="grid">背包格陣</button>
+            <button type="button" class="inv-subtab-btn" data-inv-tab="equip">裝備與詳情</button>
+          </div>
+          <div class="inv-two-col">
+            <div class="inv-col-left" data-inv-panel="equip">
+              <div class="paperdoll-box">
+                <div class="paperdoll-head">
+                  <strong class="heading-with-ico">
+                    <span class="ui-ico" data-icon="shield" data-size="14"></span>
+                    <span data-i18n="paperdollTitle">裝備欄 (拖放穿戴／卸下)</span>
+                  </strong>
+                  <span class="count-pill">
+                    <span class="ui-ico" data-icon="power" data-size="12"></span>
+                    <span id="paperdoll-power-pill">0</span>
+                  </span>
+                </div>
+                <div id="paperdoll-grid" class="paperdoll-grid"></div>
+              </div>
+              <div id="overflow-loot-bar" class="overflow-loot-bar hidden"></div>
+              <div id="item-detail-card" class="item-detail-card item-detail-pinned">
+                <div class="muted center-text" data-i18n="selectItemHint">懸停或點擊物品即時查看詳情與操作</div>
+              </div>
+            </div>
+            <div class="inv-col-right active" data-inv-panel="grid">
+              <div class="inv-toolbar">
+                <div class="inv-filters">
+                  <button class="inv-filter-btn active" data-inv-filter="all" type="button" data-i18n="filterAll">全部</button>
+                  <button class="inv-filter-btn" data-inv-filter="weapon" type="button" data-i18n="filterWeapon">武器</button>
+                  <button class="inv-filter-btn" data-inv-filter="armor" type="button" data-i18n="filterArmor">防具</button>
+                  <button class="inv-filter-btn" data-inv-filter="consumable" type="button" data-i18n="filterConsumable">藥水</button>
+                  <button class="inv-filter-btn" data-inv-filter="gem" type="button" data-i18n="filterGems">寶石</button>
+                  <button class="inv-filter-btn" data-inv-filter="craft" type="button" data-i18n="filterCraft">藍圖/素材</button>
+                </div>
+                <div class="inv-toolbar-actions">
+                  <button id="rotate-bag-btn" class="btn btn-outline btn-sm" type="button" disabled>
+                    <span class="ui-ico" data-icon="flip" data-size="13"></span>
+                    <span data-i18n="rotateSelectedBtn">旋轉</span>
+                  </button>
+                  <button id="sort-bag-btn" class="btn btn-outline btn-sm" type="button">
+                    <span class="ui-ico" data-icon="sort" data-size="13"></span>
+                    <span data-i18n="autoSortBtn">自動整理</span>
+                  </button>
+                  <button id="sell-duplicates-btn" class="btn btn-outline btn-sm" type="button" data-i18n="sellDuplicatesBtn">一鍵賣出重複</button>
+                </div>
+              </div>
+              <div class="shape-drag-hint muted" data-i18n="shapeDragHint">拖動擺放物品（拖動中按 R 鍵或雙擊可旋轉）</div>
+
+              <div id="inventory-grid" class="shape-grid-wrap bag-shape-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="side-codex" class="side-panel">
+          <div class="section-box codex-box">
+            <div class="section-title-row">
+              <h3 class="section-title heading-with-ico">
+                <span class="ui-ico" data-icon="codex" data-size="16"></span>
+                <span data-i18n="codexTitle">冒險圖鑑</span>
+              </h3>
+              <span id="codex-total-pill" class="count-pill">0/0</span>
+            </div>
+            <div id="codex-summary-stats" class="codex-stats-strip"></div>
+
+            <div class="codex-view-tabs" id="codex-view-tabs">
+              <button type="button" class="codex-view-btn active" data-codex-view="entries">圖鑑條目</button>
+              <button type="button" class="codex-view-btn" data-codex-view="milestones">收集里程碑</button>
+            </div>
+
+            <div class="codex-view-panel active" data-codex-view-panel="entries">
+            <div class="codex-subtabs" id="codex-subtabs">
+              <button type="button" class="codex-subtab-btn active" data-codex-cat="monsters">
+                <span class="ui-ico" data-icon="monster" data-size="13"></span>
+                <span data-i18n="codexCatMonsters">怪物</span>
+              </button>
+              <button type="button" class="codex-subtab-btn" data-codex-cat="materials">
+                <span class="ui-ico" data-icon="rock" data-size="13"></span>
+                <span data-i18n="codexCatMaterials">材料</span>
+              </button>
+              <button type="button" class="codex-subtab-btn" data-codex-cat="blueprints">
+                <span class="ui-ico" data-icon="scroll" data-size="13"></span>
+                <span data-i18n="codexCatBlueprints">藍圖</span>
+              </button>
+              <button type="button" class="codex-subtab-btn" data-codex-cat="gems">
+                <span class="ui-ico" data-icon="gem" data-size="13"></span>
+                <span data-i18n="codexCatGems">技能寶石</span>
+              </button>
+              <button type="button" class="codex-subtab-btn" data-codex-cat="elites">
+                <span class="ui-ico" data-icon="elite" data-size="13"></span>
+                <span data-i18n="codexCatElites">精英詞綴</span>
+              </button>
+              <button type="button" class="codex-subtab-btn" data-codex-cat="comboSkills">
+                <span class="ui-ico" data-icon="sparkle" data-size="13"></span>
+                <span data-i18n="codexCatComboSkills">組合技能</span>
+              </button>
+              <button type="button" class="codex-subtab-btn" data-codex-cat="sets">
+                <span class="ui-ico" data-icon="shield" data-size="13"></span>
+                <span data-i18n="codexCatSets">套裝</span>
+              </button>
+            </div>
+            <div id="codex-combo-controls" class="codex-combo-controls hidden"></div>
+
+            <div id="codex-grid" class="codex-grid"></div>
+            <div id="codex-pager" class="overlay-pager hidden"></div>
+            </div>
+
+            <div class="codex-view-panel" data-codex-view-panel="milestones">
+            <div class="codex-milestones-wrap">
+              <h4 class="codex-ms-title heading-with-ico">
+                <span class="ui-ico" data-icon="crown" data-size="14"></span>
+                <span data-i18n="codexMilestonesTitle">收集里程碑（需手動領取）</span>
+              </h4>
+              <div id="codex-milestones-list" class="codex-milestones-list"></div>
+            </div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+        <div id="floating-detail-portal" class="floating-detail-portal" aria-live="polite"></div>
+      </aside>
+    </main>
+
+    
+    <div id="hud-meta-pill" class="hud-meta-pill">
+      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.55.0</button>
+      <button id="hud-bug-report-btn" class="hud-meta-btn hud-bug-btn" type="button" title="複製診斷文字回報問題">回報問題</button>
+    </div>
+  </div>
+
+  
+  <div id="extraction-result-modal" class="modal-overlay hidden">
+    <div class="modal-card dungeon-modal-card has-win-header">
+      <div class="game-win-header">
+        <strong id="extract-modal-title" class="game-win-title">成功撤離區域！</strong>
+        <button id="btn-close-extract-modal" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <p id="extract-modal-desc" class="muted center-text" style="margin:0.2rem 0 0.75rem"></p>
+        <div id="extract-modal-loot" class="dungeon-loot-preview"></div>
+        <div class="modal-actions" style="margin-top:0.85rem">
+          <button id="btn-extract-confirm" class="btn btn-primary btn-lg" type="button" data-i18n="backToMapBtn">返回冒險地圖</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="death-result-modal" class="modal-overlay hidden">
+    <div class="modal-card dungeon-modal-card death-modal-card has-win-header">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="skull" data-size="18"></span>
+          <span data-i18n="deathTitle">探險陣亡結算</span>
+        </strong>
+        <button id="btn-close-death-modal" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <p id="death-modal-info" class="center-text" style="margin:0.2rem 0 0.65rem;font-weight:600"></p>
+        <div id="death-tutorial-banner" class="tutorial-safe-banner hidden" data-i18n="deathTutorialSafe"></div>
+        <div id="death-insured-section" class="settlement-section insured-box hidden">
+          <h3 class="settlement-heading safe" data-i18n="deathInsuredTitle">保險生效：以下受保裝備以損壞狀態返還倉庫（需金幣維修）</h3>
+          <div id="death-insured-list" class="settlement-list"></div>
+        </div>
+        <div class="settlement-section">
+          <h3 class="settlement-heading danger" data-i18n="deathLostTitle">失去的裝備與今趟戰利品</h3>
+          <div id="death-lost-list" class="settlement-list"></div>
+        </div>
+        <div class="settlement-section kept-box">
+          <h3 class="settlement-heading safe" data-i18n="deathKeptTitle">完整保留項目</h3>
+          <p id="death-kept-desc" class="muted" data-i18n="deathKeptDesc"></p>
+        </div>
+        <div class="modal-actions" style="margin-top:0.85rem">
+          <button id="btn-death-confirm" class="btn btn-primary btn-lg" type="button" data-i18n="backToMapBtn">返回冒險地圖</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="rename-modal" class="modal-overlay hidden">
+    <div class="modal-card has-win-header" style="max-width:380px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="rename" data-size="16"></span>
+          <span data-i18n="renameModalTitle">武器改名</span>
+        </strong>
+        <button id="btn-close-rename-modal" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <p id="rename-modal-desc" class="muted" style="margin:0 0 0.7rem"></p>
+        <div class="form-group">
+          <input id="rename-weapon-input" type="text" maxlength="20" placeholder="" />
+        </div>
+        <div class="modal-actions" style="margin-top:0.8rem;display:flex;gap:0.5rem;justify-content:flex-end">
+          <button id="btn-cancel-rename" class="btn btn-ghost btn-sm" type="button" data-i18n="cancelBtn">取消</button>
+          <button id="btn-confirm-rename" class="btn btn-primary btn-sm" type="button" data-i18n="confirmBtn">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="behavior-settings-modal" class="modal-overlay hidden">
+    <div class="modal-card has-win-header" style="max-width:460px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="behavior" data-size="16"></span>
+          <span data-i18n="behaviorModalTitle">掛機行為設定</span>
+        </strong>
+        <button id="btn-close-behavior-modal" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div id="behavior-modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="onboarding-bp-modal" class="modal-overlay hidden">
+    <div class="modal-card has-win-header" style="max-width:520px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="scroll" data-size="16"></span>
+          <span data-i18n="onboardingBpTitle">選擇你的起始武器藍圖</span>
+        </strong>
+      </div>
+      <div class="modal-win-body">
+        <p class="muted" style="margin:0 0 0.5rem" data-i18n="onboardingBpDesc">角色不綁定職業！挑選一張藍圖帶回工坊鍛造，開啟你的專屬戰鬥流派：</p>
+        <div id="onboarding-bp-grid" class="onboarding-bp-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="mall-confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card mall-confirm-card has-win-header" style="max-width:410px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="gem" data-size="16"></span>
+          <span data-i18n="mallConfirmTitle">確認購買</span>
+        </strong>
+        <button id="btn-close-mall-confirm" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div id="mall-confirm-body" class="mall-confirm-body"></div>
+        <div class="modal-actions" style="margin-top:0.85rem;display:flex;gap:0.5rem">
+          <button id="mall-confirm-cancel" class="btn btn-outline btn-sm" style="flex:1" type="button" data-i18n="mallCancelBtn">取消</button>
+          <button id="mall-confirm-ok" class="btn btn-primary btn-sm" style="flex:1.4" type="button" data-i18n="mallConfirmBtn">確認扣款購買</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="forge-confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card forge-confirm-card has-win-header" style="max-width:420px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="salvage" data-size="16"></span>
+          <span id="forge-confirm-title" data-i18n="salvageConfirmTitle">確認分解裝備</span>
+        </strong>
+        <button id="btn-close-forge-confirm" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div id="forge-confirm-body" class="forge-confirm-body"></div>
+        <div class="modal-actions" style="margin-top:0.85rem;display:flex;gap:0.5rem">
+          <button id="forge-confirm-cancel" class="btn btn-outline btn-sm" style="flex:1" type="button" data-i18n="salvageCancelBtn">取消</button>
+          <button id="forge-confirm-ok" class="btn btn-primary btn-sm" style="flex:1.4" type="button" data-i18n="salvageConfirmBtn">確認分解</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="snapshot-apply-modal" class="modal-overlay hidden">
+    <div class="modal-card forge-confirm-card has-win-header" style="max-width:430px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="snapshot" data-size="16"></span>
+          <span data-i18n="snapshotApplyTitle">確認套用配裝快照</span>
+        </strong>
+        <button id="btn-close-snapshot-apply" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div id="snapshot-apply-body" class="forge-confirm-body"></div>
+        <div class="modal-actions" style="margin-top:0.85rem;display:flex;gap:0.5rem">
+          <button id="snapshot-apply-cancel" class="btn btn-outline btn-sm" style="flex:1" type="button" data-i18n="cancelBtn">取消</button>
+          <button id="snapshot-apply-ok" class="btn btn-primary btn-sm" style="flex:1.4" type="button" data-i18n="snapshotApplyConfirmBtn">確認原子套用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="snapshot-rename-modal" class="modal-overlay hidden">
+    <div class="modal-card has-win-header" style="max-width:380px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="rename" data-size="16"></span>
+          <span data-i18n="snapshotRenameTitle">重新命名配裝快照</span>
+        </strong>
+        <button id="btn-close-snapshot-rename" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div class="form-group">
+          <input id="snapshot-rename-input" type="text" maxlength="16" placeholder="輸入快照名稱（最多 16 字）" />
+        </div>
+        <div class="modal-actions" style="margin-top:0.85rem;display:flex;gap:0.5rem">
+          <button id="snapshot-rename-cancel" class="btn btn-outline btn-sm" style="flex:1" type="button" data-i18n="cancelBtn">取消</button>
+          <button id="snapshot-rename-ok" class="btn btn-primary btn-sm" style="flex:1.4" type="button" data-i18n="confirmBtn">確定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="save-manager-modal" class="modal-overlay hidden">
+    <div class="modal-card save-modal-card has-win-header" style="max-width:480px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="snapshot" data-size="16"></span>
+          <span data-i18n="saveModalTitle">存檔管理（匯出／匯入／備份）</span>
+        </strong>
+        <button id="save-modal-close" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <p class="save-modal-desc" data-i18n="saveModalDesc">匯入前會自動驗證格式與校驗碼，並備份現有存檔；損壞檔案絕不會洗走現有進度。</p>
+
+        <div class="save-section-box">
+          <div class="save-section-label" data-i18n="saveExportTitle">匯出目前存檔</div>
+          <div class="save-btn-row">
+            <button id="btn-save-download" class="btn btn-primary btn-sm" type="button" data-i18n="saveDownloadBtn">下載 .json 存檔</button>
+            <button id="btn-save-copy" class="btn btn-outline btn-sm" type="button" data-i18n="saveCopyBtn">複製存檔代碼</button>
+          </div>
+        </div>
+
+        <div class="save-section-box">
+          <div class="save-section-label" data-i18n="saveImportTitle">匯入存檔（支援 .json 檔或貼上代碼）</div>
+          <div class="save-btn-row" style="margin-bottom:0.45rem">
+            <label class="btn btn-outline btn-sm save-file-label">
+              <span data-i18n="savePickFileBtn">選擇 .json 檔案</span>
+              <input id="save-file-input" type="file" accept=".json,application/json,text/plain" hidden />
+            </label>
+            <button id="btn-save-import" class="btn btn-primary btn-sm" type="button" data-i18n="saveImportBtn">驗證並匯入</button>
+          </div>
+          <textarea id="save-io-textarea" class="save-io-textarea" rows="5" spellcheck="false" placeholder='{"format":"aetheria_save_v1",...}'></textarea>
+        </div>
+
+        <div class="save-section-box">
+          <div class="save-btn-row" style="flex-direction:column;gap:0.4rem">
+            <button id="save-modal-playtest-btn" class="btn btn-outline btn-sm" type="button" style="width:100%">
+              <span class="ui-ico" data-icon="dice" data-size="14"></span>
+              <span>一鍵新試玩帳號／切換存檔</span>
+            </button>
+            <button id="btn-open-layout-designer" class="btn btn-primary btn-sm" type="button" style="width:100%">
+              <span class="ui-ico" data-icon="behavior" data-size="14"></span>
+              <span>版面設計工具（儲存預設／匯出／匯入）</span>
+            </button>
+            <button id="btn-reset-all-win-layouts" class="btn btn-outline btn-sm" type="button" style="width:100%">
+              <span class="ui-ico" data-icon="sort" data-size="14"></span>
+              <span>重置全部視窗位置與大小</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="save-io-status" class="save-io-status hidden"></div>
+
+        <div id="save-backup-row" class="save-backup-row hidden">
+          <span id="save-backup-info"></span>
+          <button id="btn-save-restore-backup" class="btn btn-warning btn-sm" type="button" data-i18n="saveRestoreBackupBtn">還原匯入前備份</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="layout-designer-modal" class="modal-overlay hidden">
+    <div class="modal-card layout-designer-card has-win-header" style="max-width:560px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="behavior" data-size="16"></span>
+          <span>版面設計工具（預設／匯出／匯入）</span>
+        </strong>
+        <button id="btn-close-layout-designer" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div class="layout-vp-bar">
+          <span id="layout-vp-pill" class="count-pill">目前畫面：1280×800</span>
+          <span id="layout-saved-vps-pill" class="count-pill">已存尺寸：0</span>
+        </div>
+
+        <div class="layout-subtabs" role="tablist" aria-label="版面設計分頁">
+          <button type="button" class="layout-subtab-btn active" data-layout-tab="preset">預設與視窗數值</button>
+          <button type="button" class="layout-subtab-btn" data-layout-tab="io">匯出／匯入 JSON</button>
+        </div>
+
+        <div class="layout-subpanel active" data-layout-panel="preset">
+          <div class="layout-btn-row">
+            <button id="btn-layout-save-preset" class="btn btn-primary btn-sm" type="button">儲存目前版面為預設</button>
+            <button id="btn-layout-reset-current" class="btn btn-outline btn-sm" type="button">清除此尺寸預設</button>
+            <button id="btn-layout-reset-all" class="btn btn-outline btn-sm" type="button">全部回原廠</button>
+          </div>
+          <div id="layout-vp-chips" class="layout-vp-chips"></div>
+          <div id="layout-win-summary-grid" class="layout-win-summary-grid"></div>
+        </div>
+
+        <div class="layout-subpanel" data-layout-panel="io">
+          <div class="layout-btn-row" style="margin-bottom:0.45rem">
+            <button id="btn-layout-export-file" class="btn btn-primary btn-sm" type="button">匯出版面 (.json)</button>
+            <button id="btn-layout-copy-json" class="btn btn-outline btn-sm" type="button">複製版面 JSON</button>
+          </div>
+          <div class="layout-btn-row" style="margin-bottom:0.45rem">
+            <label class="btn btn-outline btn-sm save-file-label">
+              <span>選擇 .json 檔</span>
+              <input id="layout-file-input" type="file" accept=".json,application/json,text/plain" hidden />
+            </label>
+            <button id="btn-layout-import-apply" class="btn btn-primary btn-sm" type="button">驗證並匯入版面</button>
+          </div>
+          <textarea id="layout-io-textarea" class="save-io-textarea layout-io-textarea" rows="8" spellcheck="false" placeholder='{"format":"aetheria_layout_presets_v1",...}'></textarea>
+        </div>
+
+        <div id="layout-io-status" class="save-io-status hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="bug-report-modal" class="modal-overlay hidden">
+    <div class="modal-card p35-modal-card has-win-header" style="max-width:460px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="alert" data-size="16"></span>
+          <span>回報問題（本機整理）</span>
+        </strong>
+        <button id="btn-close-bug-report" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div class="p35-privacy-banner">
+          本功能只會在你的裝置本機整理診斷文字，<strong>不會自動上傳、不會收集個人資料</strong>，請一鍵複製後貼給製作人。
+        </div>
+        <textarea id="bug-report-text" class="save-io-textarea bug-report-textarea" rows="9" readonly spellcheck="false"></textarea>
+        <div id="bug-report-copy-status" class="bug-copy-status hidden"></div>
+        <div class="modal-actions" style="margin-top:0.6rem;display:flex;gap:0.5rem">
+          <button id="btn-refresh-bug-report" class="btn btn-outline btn-sm" type="button" style="flex:0.8">重新整理內容</button>
+          <button id="btn-copy-bug-report" class="btn btn-primary btn-sm" type="button" style="flex:1.4">一鍵複製回報文字</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="changelog-modal" class="modal-overlay hidden">
+    <div class="modal-card p35-modal-card has-win-header" style="max-width:470px">
+      <div class="game-win-header">
+        <div class="game-win-head-left">
+          <strong class="game-win-title">
+            <span class="ui-ico" data-icon="scroll" data-size="16"></span>
+            <span>版本更新記錄</span>
+          </strong>
+          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.55.0</span>
+        </div>
+        <button id="btn-close-changelog" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div id="changelog-list" class="changelog-list"></div>
+        <div id="changelog-pager" class="overlay-pager hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="playtest-confirm-modal" class="modal-overlay hidden">
+    <div class="modal-card p35-modal-card has-win-header" style="max-width:460px">
+      <div class="game-win-header">
+        <strong class="game-win-title">
+          <span class="ui-ico" data-icon="dice" data-size="16"></span>
+          <span>一鍵新試玩帳號／切換存檔</span>
+        </strong>
+        <button id="btn-close-playtest-modal" class="btn-win-close" type="button" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-win-body">
+        <div class="p35-privacy-banner">
+          將建立全新獨立試玩帳號（由新手引導開始），<strong>絕對唔會覆蓋或刪除你現有的正式／既有存檔</strong>；隨時可以喺呢個視窗或登出畫面一鍵切回舊存檔。
+        </div>
+        <div class="save-section-box" style="margin-top:0.5rem">
+          <div class="save-section-label">本機現有存檔（可一鍵切回）</div>
+          <div id="playtest-saved-list" class="playtest-saved-list"></div>
+        </div>
+        <div class="modal-actions" style="margin-top:0.75rem;display:flex;gap:0.5rem">
+          <button id="btn-cancel-new-playtest" class="btn btn-outline btn-sm" type="button" style="flex:0.8">取消</button>
+          <button id="btn-confirm-new-playtest" class="btn btn-primary btn-sm" type="button" style="flex:1.4">確認開啟新試玩帳號</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="toast-container" class="toast-container"></div>
+
+  
+  <script src="js/i18n.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/avatar.js" defer></script>
+  <script src="js/arena.js" defer></script>
+  <script src="js/town.js" defer></script>
+  <script src="js/training.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>
