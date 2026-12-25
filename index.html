@@ -48,7 +48,7 @@
           <button id="auth-new-playtest-btn" class="btn btn-warning btn-sm" type="button">一鍵新試玩帳號</button>
         </div>
         <div class="auth-meta-footer">
-          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.63.0 更新記錄</button>
+          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.64.0 更新記錄</button>
           <button id="auth-bug-report-btn" class="btn btn-ghost btn-xs" type="button">回報問題</button>
         </div>
       </form>
@@ -684,6 +684,7 @@
                   <span data-i18n="rotateSelectedBtn">旋轉</span>
                 </button>
                 <button id="wh-multiselect-btn" class="btn btn-outline btn-sm" type="button" data-i18n="multiSelectBtn">多選</button>
+                <button id="wh-transfer-to-bag-btn" class="btn btn-primary btn-sm" type="button" data-i18n="transferToBagBtn">一鍵調入背包</button>
                 <button id="sort-warehouse-btn" class="btn btn-outline btn-sm" type="button">
                   <span class="ui-ico" data-icon="sort" data-size="14"></span>
                   <span data-i18n="autoSortBtn">自動整理</span>
@@ -698,6 +699,7 @@
               <div class="ms-actions">
                 <button id="wh-ms-all-btn" class="btn btn-outline btn-xs" type="button" data-i18n="multiSelectAllBtn">全選</button>
                 <button id="wh-ms-clear-btn" class="btn btn-outline btn-xs" type="button" data-i18n="multiSelectClearBtn">取消全選</button>
+                <button id="wh-ms-transfer-btn" class="btn btn-success btn-xs" type="button" data-i18n="msTransferToBagBtn" disabled>調入背包</button>
                 <button id="wh-ms-sell-btn" class="btn btn-primary btn-xs" type="button" data-i18n="multiSelectSellBtn" disabled>賣出</button>
                 <button id="wh-ms-salvage-btn" class="btn btn-secondary btn-xs" type="button" data-i18n="multiSelectSalvageBtn" disabled>分解</button>
                 <button id="wh-ms-exit-btn" class="btn btn-danger-ghost btn-xs" type="button" data-i18n="multiSelectExitBtn">退出多選</button>
@@ -1358,6 +1360,7 @@
                     <span data-i18n="autoSortBtn">自動整理</span>
                   </button>
                   <button id="bag-multiselect-btn" class="btn btn-outline btn-sm" type="button" data-i18n="multiSelectBtn">多選</button>
+                  <button id="bag-transfer-to-wh-btn" class="btn btn-primary btn-sm" type="button" data-i18n="transferToWhBtn">一鍵存入倉庫</button>
                   <button id="sell-duplicates-btn" class="btn btn-outline btn-sm" type="button" data-i18n="sellDuplicatesBtn">一鍵賣出重複</button>
                 </div>
               </div>
@@ -1366,6 +1369,7 @@
                 <div class="ms-actions">
                   <button id="bag-ms-all-btn" class="btn btn-outline btn-xs" type="button" data-i18n="multiSelectAllBtn">全選</button>
                   <button id="bag-ms-clear-btn" class="btn btn-outline btn-xs" type="button" data-i18n="multiSelectClearBtn">取消全選</button>
+                  <button id="bag-ms-transfer-btn" class="btn btn-success btn-xs" type="button" data-i18n="msTransferToWhBtn" disabled>存入倉庫</button>
                   <button id="bag-ms-sell-btn" class="btn btn-primary btn-xs" type="button" data-i18n="multiSelectSellBtn" disabled>賣出</button>
                   <button id="bag-ms-salvage-btn" class="btn btn-secondary btn-xs" type="button" data-i18n="multiSelectSalvageBtn" disabled>分解</button>
                   <button id="bag-ms-exit-btn" class="btn btn-danger-ghost btn-xs" type="button" data-i18n="multiSelectExitBtn">退出多選</button>
@@ -1451,7 +1455,7 @@
 
     
     <div id="hud-meta-pill" class="hud-meta-pill">
-      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.63.0</button>
+      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.64.0</button>
       <button id="hud-bug-report-btn" class="hud-meta-btn hud-bug-btn" type="button" title="複製診斷文字回報問題">回報問題</button>
     </div>
   </div>
@@ -1807,7 +1811,7 @@
             <span class="ui-ico" data-icon="scroll" data-size="16"></span>
             <span>版本更新記錄</span>
           </strong>
-          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.63.0</span>
+          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.64.0</span>
         </div>
         <button id="btn-close-changelog" class="btn-win-close" type="button" aria-label="關閉">×</button>
       </div>
