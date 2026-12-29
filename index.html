@@ -48,7 +48,7 @@
           <button id="auth-new-playtest-btn" class="btn btn-warning btn-sm" type="button">一鍵新試玩帳號</button>
         </div>
         <div class="auth-meta-footer">
-          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.67.0 更新記錄</button>
+          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.68.0 更新記錄</button>
           <button id="auth-bug-report-btn" class="btn btn-ghost btn-xs" type="button">回報問題</button>
         </div>
       </form>
@@ -1463,7 +1463,7 @@
 
     
     <div id="hud-meta-pill" class="hud-meta-pill">
-      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.67.0</button>
+      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.68.0</button>
       <button id="hud-bug-report-btn" class="hud-meta-btn hud-bug-btn" type="button" title="複製診斷文字回報問題">回報問題</button>
     </div>
   </div>
@@ -1819,7 +1819,7 @@
             <span class="ui-ico" data-icon="scroll" data-size="16"></span>
             <span>版本更新記錄</span>
           </strong>
-          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.67.0</span>
+          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.68.0</span>
         </div>
         <button id="btn-close-changelog" class="btn-win-close" type="button" aria-label="關閉">×</button>
       </div>
@@ -1851,6 +1851,41 @@
         <div class="modal-actions" style="margin-top:0.75rem;display:flex;gap:0.5rem">
           <button id="btn-cancel-new-playtest" class="btn btn-outline btn-sm" type="button" style="flex:0.8">取消</button>
           <button id="btn-confirm-new-playtest" class="btn btn-primary btn-sm" type="button" style="flex:1.4">確認開啟新試玩帳號</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <button id="btn-debug-mobile-preview" class="debug-mobile-preview-btn hidden" type="button" title="切換手機直向畫面預覽 (Debug)">📱 手機預覽</button>
+  <div id="mobile-preview-shell" class="mobile-preview-shell show-safe-guides hidden" role="dialog" aria-label="手機畫面預覽 Debug">
+    <div id="mp-debug-toolbar" class="mp-debug-toolbar">
+      <div class="mp-toolbar-left">
+        <strong class="mp-toolbar-title">📱 手機預覽 Debug</strong>
+        <span id="mp-size-readout" class="mp-size-readout">390×844 · 100%</span>
+      </div>
+      <div class="mp-toolbar-center" role="group" aria-label="切換手機尺寸">
+        <button type="button" class="mp-preset-btn" data-mp-preset="360x640">360×640</button>
+        <button type="button" class="mp-preset-btn active" data-mp-preset="390x844">390×844</button>
+        <button type="button" class="mp-preset-btn" data-mp-preset="430x932">430×932</button>
+        <button type="button" id="mp-safe-guide-toggle" class="mp-safe-btn active">安全區框：開</button>
+      </div>
+      <div class="mp-toolbar-right">
+        <button type="button" id="mp-exit-btn" class="mp-exit-btn">返回桌面版</button>
+      </div>
+    </div>
+    <div id="mp-phone-stage" class="mp-phone-stage">
+      <div id="mp-phone-bezel" class="mp-phone-bezel">
+        <div id="mp-screen-box" class="mp-screen-box" style="width:390px;height:844px;--mp-sat:44px;--mp-sab:28px;">
+          <div id="mp-iframe-host" class="mp-iframe-host"></div>
+          <div id="mp-safe-top" class="mp-safe-overlay mp-safe-top" aria-hidden="true">
+            <span class="mp-notch-pill"></span>
+            <span class="mp-safe-label">安全區頂部 (瀏海)</span>
+          </div>
+          <div id="mp-safe-bottom" class="mp-safe-overlay mp-safe-bottom" aria-hidden="true">
+            <span class="mp-home-bar"></span>
+            <span class="mp-safe-label">底部手勢區</span>
+          </div>
         </div>
       </div>
     </div>
