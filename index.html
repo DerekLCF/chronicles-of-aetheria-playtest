@@ -48,7 +48,7 @@
           <button id="auth-new-playtest-btn" class="btn btn-warning btn-sm" type="button">一鍵新試玩帳號</button>
         </div>
         <div class="auth-meta-footer">
-          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.71.0 更新記錄</button>
+          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.72.0 更新記錄</button>
           <button id="auth-bug-report-btn" class="btn btn-ghost btn-xs" type="button">回報問題</button>
         </div>
       </form>
@@ -982,12 +982,13 @@
           <div id="tr-view-tabs" class="tr-view-tabs" role="tablist" aria-label="訓練場分頁">
             <button type="button" class="tr-view-btn active" data-tr-view="sim">技能模擬器</button>
             <button type="button" class="tr-view-btn" data-tr-view="snapshots">配裝快照 A/B</button>
+            <button type="button" id="tr-toggle-rules-btn" class="tr-mini-pill-btn" aria-expanded="false">規則 ⓘ</button>
           </div>
           <div class="tr-view-panel active" data-tr-view-panel="sim">
-          <div class="phase25-safe-banner" data-i18n="trainingSafeBanner">安全規則：零掉落、不扣藥水／材料／金幣、不會死亡、不影響委託／圖鑑；離開即回城鎮正中間並回滿 HP/MP。</div>
+          <div id="tr-safe-banner" class="phase25-safe-banner" data-i18n="trainingSafeBanner">安全規則：零掉落、不扣藥水／材料／金幣、不會死亡、不影響委託／圖鑑；離開即回城鎮正中間並回滿 HP/MP。</div>
 
           <div class="training-toolbar">
-            <div class="tr-group">
+            <div class="tr-group tr-setup-group">
               <button class="btn btn-primary btn-sm active" data-tr-formation="single" type="button" data-i18n="trainingFormSingle">單體木樁</button>
               <button class="btn btn-outline btn-sm" data-tr-formation="line3" type="button" data-i18n="trainingFormLine3">三隻排開</button>
               <button class="btn btn-outline btn-sm" data-tr-formation="cross4" type="button" data-i18n="trainingFormCross4">十字包圍</button>
@@ -999,7 +1000,7 @@
                 <option value="elem_shield_frost" data-i18n="trDummyFrost">寒冰護盾</option>
               </select>
             </div>
-            <div class="tr-group">
+            <div class="tr-group tr-play-group">
               <button id="tr-play-btn" class="btn btn-primary btn-sm" type="button">
                 <span class="ui-ico" data-icon="play" data-size="14"></span>
                 <span id="tr-play-text" data-i18n="trainingPlayBtn">播放模擬</span>
@@ -1010,6 +1011,7 @@
               </button>
               <button id="tr-reset-btn" class="btn btn-outline btn-sm" type="button" data-i18n="trainingResetBtn">重播</button>
               <button id="tr-speed-btn" class="btn btn-ghost btn-sm" type="button"><span id="tr-speed-text">1x</span></button>
+              <button id="tr-toggle-opts-btn" class="btn btn-outline btn-xs tr-mob-opts-toggle" type="button" aria-expanded="false">⚙ 木樁</button>
             </div>
           </div>
 
@@ -1530,7 +1532,7 @@
           <div class="settings-section">
             <div class="settings-section-title">資訊與工具</div>
             <div class="settings-btn-grid">
-              <button id="hud-version-btn" class="btn btn-outline settings-menu-btn" type="button" title="檢視更新記錄">v0.71.0</button>
+              <button id="hud-version-btn" class="btn btn-outline settings-menu-btn" type="button" title="檢視更新記錄">v0.72.0</button>
               <button id="hud-bug-report-btn" class="btn btn-outline settings-menu-btn" type="button" title="複製診斷文字回報問題">回報問題</button>
             </div>
           </div>
@@ -1915,7 +1917,7 @@
             <span class="ui-ico" data-icon="scroll" data-size="16"></span>
             <span>版本更新記錄</span>
           </strong>
-          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.71.0</span>
+          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.72.0</span>
         </div>
         <button id="btn-close-changelog" class="btn-win-close" type="button" aria-label="關閉">×</button>
       </div>
@@ -1954,6 +1956,8 @@
 
   
   <div id="toast-container" class="toast-container"></div>
+  
+  <div id="loot-mini-feed" class="loot-mini-feed" aria-live="polite"></div>
 
   
   <script src="js/i18n.js" defer></script>
