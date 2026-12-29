@@ -48,7 +48,7 @@
           <button id="auth-new-playtest-btn" class="btn btn-warning btn-sm" type="button">一鍵新試玩帳號</button>
         </div>
         <div class="auth-meta-footer">
-          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.68.0 更新記錄</button>
+          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.69.0 更新記錄</button>
           <button id="auth-bug-report-btn" class="btn btn-ghost btn-xs" type="button">回報問題</button>
         </div>
       </form>
@@ -145,20 +145,17 @@
 
       <div class="top-actions">
         <div class="gold-pill" title="Gold">
-          <span class="ui-ico" data-icon="coin" data-size="18"></span>
+          <span class="ui-ico" data-icon="coin" data-size="16"></span>
           <span id="hud-gold">120</span>
         </div>
         <div class="gem-pill" title="Gems (Simulated)">
-          <span class="ui-ico" data-icon="gem" data-size="18"></span>
+          <span class="ui-ico" data-icon="gem" data-size="16"></span>
           <span id="hud-gems">500</span>
         </div>
-        <button id="sound-toggle-btn" class="btn btn-ghost btn-sm" type="button" title="Sound">
-          <span class="ui-ico" data-icon="sound_on" data-size="16"></span>
+        <button id="btn-open-settings" class="btn btn-outline btn-sm settings-trigger-btn" type="button" aria-label="設定" title="設定選單">
+          <span class="settings-gear-ico" aria-hidden="true">⚙</span>
+          <span class="settings-btn-label" data-i18n="settingsBtnLabel">設定</span>
         </button>
-        <button id="save-manage-btn" class="btn btn-outline btn-sm" type="button" data-i18n="saveManageBtn">存檔</button>
-        <button id="lang-toggle-btn" class="btn btn-outline btn-sm" type="button">繁體中文 / EN</button>
-        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button" data-i18n="logoutBtn">登出</button>
-        <button id="reset-game-btn" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="resetBtn">重置</button>
       </div>
     </header>
 
@@ -209,6 +206,7 @@
                   <span class="ui-ico" data-icon="shield" data-size="13"></span>
                   <span data-i18n="tutorialBadge">教學區域：死亡不掉裝</span>
                 </span>
+                <span id="combat-inline-mode" class="combat-inline-mode mode-auto">自動</span>
               </div>
               <span class="arena-hint" id="arena-hint-text" data-i18n="arenaHint">點擊空地移動、點樹木伐木、點岩石採礦；無操作後將自動回復掛機</span>
             </div>
@@ -238,11 +236,25 @@
                 <span class="ui-ico" data-icon="portal" data-size="15"></span>
                 <span id="btn-go-portal-text" data-i18n="btnGoPortal">前往傳送門撤離</span>
               </button>
-              <button id="btn-toggle-combat-log" class="btn btn-ghost btn-sm" type="button">
+              <button id="btn-toggle-combat-log" class="btn btn-ghost btn-sm combat-more-item" type="button">
                 <span class="ui-ico" data-icon="scroll" data-size="14"></span>
                 <span>實況</span>
               </button>
-              <button id="retreat-btn" class="btn btn-danger-ghost btn-sm" type="button" data-i18n="abortRunBtn">放棄本趟</button>
+              <button id="retreat-btn" class="btn btn-danger-ghost btn-sm combat-more-item" type="button" data-i18n="abortRunBtn">放棄本趟</button>
+              <button id="btn-battle-more" class="btn btn-outline btn-sm battle-more-btn" type="button" aria-label="更多戰鬥控制" aria-expanded="false">⋯</button>
+            </div>
+            <div id="battle-more-popover" class="battle-more-popover hidden" role="menu">
+              <div class="bmp-row">
+                <span class="bmp-label">畫面縮放</span>
+                <div class="bmp-zoom-row">
+                  <button id="bmp-zoom-out" class="btn btn-ghost btn-sm" type="button">−</button>
+                  <span id="bmp-zoom-label" class="zoom-label">100%</span>
+                  <button id="bmp-zoom-in" class="btn btn-ghost btn-sm" type="button">＋</button>
+                </div>
+              </div>
+              <button id="bmp-scroll-btn" class="btn btn-outline btn-sm bmp-action-btn" type="button">使用逃脫卷軸</button>
+              <button id="bmp-log-btn" class="btn btn-outline btn-sm bmp-action-btn" type="button">切換戰場實況</button>
+              <button id="bmp-retreat-btn" class="btn btn-danger-ghost btn-sm bmp-action-btn" type="button">放棄本趟探險</button>
             </div>
           </div>
 
@@ -330,6 +342,17 @@
             </div>
             <div id="run-loot-items" class="run-loot-items"></div>
           </div>
+
+          
+          <button id="battle-compact-strip" class="battle-compact-strip" type="button" aria-expanded="false">
+            <span class="bcs-item bcs-power">
+              <span class="bcs-dot" aria-hidden="true"></span>
+              <span id="bcs-power-text">戰力 0</span>
+            </span>
+            <span id="bcs-loot-text" class="bcs-item bcs-loot">戰利品 0件 · 0G</span>
+            <span id="bcs-state-text" class="bcs-item bcs-state">自動</span>
+            <span id="bcs-toggle-ico" class="bcs-toggle-ico" aria-hidden="true">詳情▴</span>
+          </button>
 
           
           <div id="battle-bounty-bar" class="battle-bounty-fixed">
@@ -712,6 +735,28 @@
             </div>
             <div id="warehouse-page-tabs" class="wh-page-tabs" aria-label="倉庫分頁"></div>
             <div id="warehouse-grid" class="shape-grid-wrap warehouse-shape-grid"></div>
+          </div>
+
+          
+          <div id="wh-mobile-equip-strip" class="wh-mobile-equip-strip">
+            <div id="wh-mobile-equip-icons" class="wh-mob-eq-icons"></div>
+            <button id="wh-mob-open-equip-btn" class="btn btn-outline btn-xs" type="button">裝備</button>
+          </div>
+          <div id="wh-split-mid-bar" class="wh-split-mid-bar">
+            <button id="wh-split-to-wh-btn" class="btn btn-outline btn-sm" type="button">↑ 存倉</button>
+            <button id="wh-split-to-bag-btn" class="btn btn-primary btn-sm" type="button">↓ 調入</button>
+            <button id="wh-split-ms-btn" class="btn btn-outline btn-sm" type="button">多選</button>
+            <button id="wh-split-sort-btn" class="btn btn-outline btn-sm" type="button">整理</button>
+          </div>
+          <div id="wh-mobile-bag-panel" class="wh-mobile-bag-panel">
+            <div class="wh-mob-bag-head">
+              <strong class="heading-with-ico">
+                <span class="ui-ico" data-icon="bag" data-size="14"></span>
+                <span>背包格陣（可上下拖放）</span>
+              </strong>
+              <span id="wh-split-bag-count" class="count-pill">0/96</span>
+            </div>
+            <div id="wh-mobile-bag-host" class="wh-mobile-bag-host"></div>
           </div>
           </div>
 
@@ -1462,9 +1507,60 @@
     </main>
 
     
-    <div id="hud-meta-pill" class="hud-meta-pill">
-      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.68.0</button>
-      <button id="hud-bug-report-btn" class="hud-meta-btn hud-bug-btn" type="button" title="複製診斷文字回報問題">回報問題</button>
+    <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="設定選單">
+      <div class="modal-card settings-modal-card has-win-header" style="max-width:420px">
+        <div class="game-win-header">
+          <strong class="game-win-title">⚙ 遊戲設定</strong>
+          <button id="btn-close-settings" class="btn-win-close" type="button" aria-label="關閉">×</button>
+        </div>
+        <div class="modal-win-body settings-modal-body">
+          <div class="settings-section">
+            <div class="settings-section-title">一般功能</div>
+            <div class="settings-btn-grid">
+              <button id="sound-toggle-btn" class="btn btn-outline settings-menu-btn" type="button" title="Sound">
+                <span class="ui-ico" data-icon="sound_on" data-size="16"></span>
+                <span id="sound-toggle-label">音效：開啟</span>
+              </button>
+              <button id="lang-toggle-btn" class="btn btn-outline settings-menu-btn" type="button">繁體中文 / EN</button>
+              <button id="save-manage-btn" class="btn btn-outline settings-menu-btn" type="button" data-i18n="saveManageBtn">存檔管理／匯出匯入</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">資訊與工具</div>
+            <div class="settings-btn-grid">
+              <button id="hud-version-btn" class="btn btn-outline settings-menu-btn" type="button" title="檢視更新記錄">v0.69.0</button>
+              <button id="hud-bug-report-btn" class="btn btn-outline settings-menu-btn" type="button" title="複製診斷文字回報問題">回報問題</button>
+              <button id="btn-debug-mobile-preview" class="debug-mobile-preview-btn settings-debug-btn hidden" type="button" title="切換手機直向畫面預覽 (Debug)">📱 手機預覽</button>
+            </div>
+          </div>
+
+          <div class="settings-section settings-danger-zone">
+            <div class="settings-section-title danger-title">危險操作（需二次確認）</div>
+            <div class="settings-btn-grid">
+              <button id="logout-btn" class="btn btn-outline settings-menu-btn" type="button" data-i18n="logoutBtn">登出</button>
+              <button id="reset-game-btn" class="btn btn-danger-ghost settings-menu-btn" type="button" data-i18n="resetBtn">重置</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="danger-confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card has-win-header" style="max-width:380px">
+        <div class="game-win-header">
+          <strong id="danger-confirm-title" class="game-win-title">確認操作</strong>
+          <button id="btn-close-danger-confirm" class="btn-win-close" type="button" aria-label="關閉">×</button>
+        </div>
+        <div class="modal-win-body">
+          <p id="danger-confirm-msg" style="margin:0 0 12px;line-height:1.45;"></p>
+          <div style="display:flex;gap:8px">
+            <button id="btn-cancel-danger-confirm" class="btn btn-outline" type="button" style="flex:1">取消</button>
+            <button id="btn-ok-danger-confirm" class="btn btn-danger" type="button" style="flex:1.2">確認</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1819,7 +1915,7 @@
             <span class="ui-ico" data-icon="scroll" data-size="16"></span>
             <span>版本更新記錄</span>
           </strong>
-          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.68.0</span>
+          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.69.0</span>
         </div>
         <button id="btn-close-changelog" class="btn-win-close" type="button" aria-label="關閉">×</button>
       </div>
@@ -1857,7 +1953,6 @@
   </div>
 
   
-  <button id="btn-debug-mobile-preview" class="debug-mobile-preview-btn hidden" type="button" title="切換手機直向畫面預覽 (Debug)">📱 手機預覽</button>
   <div id="mobile-preview-shell" class="mobile-preview-shell show-safe-guides hidden" role="dialog" aria-label="手機畫面預覽 Debug">
     <div id="mp-debug-toolbar" class="mp-debug-toolbar">
       <div class="mp-toolbar-left">
