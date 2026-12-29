@@ -48,7 +48,7 @@
           <button id="auth-new-playtest-btn" class="btn btn-warning btn-sm" type="button">一鍵新試玩帳號</button>
         </div>
         <div class="auth-meta-footer">
-          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.65.0 更新記錄</button>
+          <button id="auth-version-btn" class="btn btn-ghost btn-xs" type="button">v0.67.0 更新記錄</button>
           <button id="auth-bug-report-btn" class="btn btn-ghost btn-xs" type="button">回報問題</button>
         </div>
       </form>
@@ -660,6 +660,11 @@
           </div>
           <div class="stage-win-body">
 
+          <div id="wh-mobile-companion-tabs" class="wh-mobile-companion-tabs" role="tablist" aria-label="倉庫與背包切換">
+            <button type="button" class="wh-mob-comp-btn active" data-wh-mob-tab="warehouse">城鎮倉庫</button>
+            <button type="button" class="wh-mob-comp-btn" data-wh-mob-tab="inventory">切換背包</button>
+          </div>
+
           <div class="wh-subtabs" id="wh-subtabs">
             <button type="button" class="wh-subtab-btn active" data-wh-tab="grid">倉庫格陣</button>
             <button type="button" class="wh-subtab-btn" data-wh-tab="loadouts">裝備方案與維修</button>
@@ -1046,6 +1051,7 @@
           <div class="side-drawer-header">
             <div class="side-drawer-head-left">
               <button id="btn-drawer-back-training" class="btn btn-outline btn-xs drawer-back-training-btn hidden" type="button">← 返回訓練場</button>
+              <button id="btn-drawer-back-warehouse" class="btn btn-outline btn-xs drawer-back-warehouse-btn hidden" type="button">← 返回倉庫</button>
               <strong id="side-drawer-title" class="side-drawer-title">能力數值</strong>
             </div>
             <button id="btn-close-side-drawer" class="btn-drawer-close" type="button" aria-label="關閉">×</button>
@@ -1449,13 +1455,15 @@
         </div>
           </div>
         </div>
-        <div id="floating-detail-portal" class="floating-detail-portal" aria-live="polite"></div>
+        <div id="floating-detail-portal" class="floating-detail-portal" aria-live="polite">
+          <div id="mobile-detail-scrim" class="mobile-detail-scrim hidden" aria-hidden="true"></div>
+        </div>
       </aside>
     </main>
 
     
     <div id="hud-meta-pill" class="hud-meta-pill">
-      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.65.0</button>
+      <button id="hud-version-btn" class="hud-meta-btn" type="button" title="檢視更新記錄">v0.67.0</button>
       <button id="hud-bug-report-btn" class="hud-meta-btn hud-bug-btn" type="button" title="複製診斷文字回報問題">回報問題</button>
     </div>
   </div>
@@ -1811,7 +1819,7 @@
             <span class="ui-ico" data-icon="scroll" data-size="16"></span>
             <span>版本更新記錄</span>
           </strong>
-          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.65.0</span>
+          <span id="changelog-ver-pill" class="count-pill win-head-pill">v0.67.0</span>
         </div>
         <button id="btn-close-changelog" class="btn-win-close" type="button" aria-label="關閉">×</button>
       </div>
